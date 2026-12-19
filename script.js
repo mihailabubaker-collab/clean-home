@@ -1,0 +1,971 @@
+
+"use strict";
+
+/* =========================================================
+   CLEAN HOME — демонстрационный учебный проект
+   Локальная версия без сервера и настоящей оплаты.
+========================================================= */
+
+const STORAGE = {
+  users: "cleanhome_demo_users",
+  session: "cleanhome_demo_session",
+  orders: "cleanhome_demo_orders",
+  cart: "cleanhome_demo_cart",
+  favorites: "cleanhome_demo_favorites",
+  theme: "cleanhome_demo_theme",
+  reviews: "cleanhome_demo_reviews",
+  promo: "cleanhome_demo_promo"
+};
+
+const money = new Intl.NumberFormat("ru-RU", {
+  style: "currency",
+  currency: "RUB",
+  maximumFractionDigits: 0
+});
+
+const services = {
+  regular: { id: "regular", name: "Обычная уборка", price: 2490, perMeter: 45, time: "2–3 часа", description: "Базовая уборка квартиры." },
+  general: { id: "general", name: "Генеральная уборка", price: 4490, perMeter: 75, time: "4–6 часов", description: "Глубокая очистка помещений." },
+  renovation: { id: "renovation", name: "Уборка после ремонта", price: 6990, perMeter: 110, time: "5–8 часов", description: "Очистка после ремонтных работ." },
+  maintenance: { id: "maintenance", name: "Поддерживающая уборка", price: 1990, perMeter: 35, time: "1–2 часа", description: "Лёгкая регулярная уборка." },
+  urgent: { id: "urgent", name: "Срочная уборка", price: 3490, perMeter: 65, time: "2–4 часа", description: "Демонстрационная срочная уборка." },
+  rental: { id: "rental", name: "Уборка перед сдачей квартиры", price: 3990, perMeter: 60, time: "3–5 часов", description: "Подготовка квартиры к передаче." }
+};
+
+const extras = [
+  { id:"k1",name:"Очистка плиты",category:"kitchen",price:590,time:"30 мин",icon:"♨",desc:"Очистка внешних поверхностей плиты от жира.",chem:"Средство для кухни" },
+  { id:"k2",name:"Очистка духовки",category:"kitchen",price:990,time:"45 мин",icon:"▣",desc:"Удаление загрязнений внутри духовки.",chem:"Обезжириватель" },
+  { id:"k3",name:"Очистка вытяжки",category:"kitchen",price:690,time:"35 мин",icon:"≋",desc:"Очистка корпуса и доступных фильтров.",chem:"Средство от жира" },
+  { id:"k4",name:"Микроволновая печь",category:"kitchen",price:390,time:"15 мин",icon:"▤",desc:"Очистка камеры и внешней поверхности.",chem:"Нейтральное средство" },
+  { id:"k5",name:"Холодильник внутри",category:"kitchen",price:790,time:"35 мин",icon:"▯",desc:"Очистка полок и внутренних поверхностей.",chem:"Пищевая безопасная химия" },
+  { id:"k6",name:"Кухонный фартук",category:"kitchen",price:490,time:"20 мин",icon:"▤",desc:"Удаление следов жира и брызг.",chem:"Обезжириватель" },
+
+  { id:"b1",name:"Глубокая очистка ванны",category:"bathroom",price:790,time:"35 мин",icon:"▱",desc:"Очистка ванны и доступных поверхностей.",chem:"Средство для сантехники" },
+  { id:"b2",name:"Душевая кабина",category:"bathroom",price:890,time:"40 мин",icon:"♢",desc:"Очистка стекла, поддона и смесителей.",chem:"Средство от налёта" },
+  { id:"b3",name:"Удаление известкового налёта",category:"bathroom",price:590,time:"25 мин",icon:"✧",desc:"Обработка доступных участков с налётом.",chem:"Средство от известкового налёта" },
+  { id:"b4",name:"Чистка швов плитки",category:"bathroom",price:990,time:"50 мин",icon:"▦",desc:"Детальная обработка межплиточных швов.",chem:"Специальный очиститель" },
+  { id:"b5",name:"Дезинфекция санузла",category:"bathroom",price:690,time:"25 мин",icon:"✚",desc:"Обработка контактных поверхностей.",chem:"Дезинфицирующее средство" },
+  { id:"b6",name:"Полировка смесителей",category:"bathroom",price:390,time:"15 мин",icon:"◈",desc:"Удаление разводов и полировка металла.",chem:"Средство для металла" },
+
+  { id:"r1",name:"Мытьё окон",category:"windows",price:990,time:"45 мин",icon:"▢",desc:"Мытьё доступных окон изнутри.",chem:"Средство для стёкол" },
+  { id:"r2",name:"Мытьё зеркал",category:"rooms",price:290,time:"15 мин",icon:"◇",desc:"Очистка зеркал без разводов.",chem:"Средство для стёкол" },
+  { id:"r3",name:"Протирка дверей",category:"rooms",price:390,time:"20 мин",icon:"▯",desc:"Очистка дверных полотен и ручек.",chem:"Универсальное средство" },
+  { id:"r4",name:"Удаление пыли с мебели",category:"rooms",price:490,time:"25 мин",icon:"▤",desc:"Протирка открытых поверхностей мебели.",chem:"Средство для мебели" },
+  { id:"r5",name:"Уборка внутри шкафов",category:"rooms",price:790,time:"35 мин",icon:"▥",desc:"Очистка пустых доступных полок.",chem:"Нейтральное средство" },
+  { id:"r6",name:"Чистка плинтусов",category:"rooms",price:490,time:"25 мин",icon:"▰",desc:"Удаление пыли и загрязнений с плинтусов.",chem:"Универсальное средство" },
+
+  { id:"w1",name:"Балкон и лоджия",category:"windows",price:1190,time:"50 мин",icon:"⌂",desc:"Уборка доступных поверхностей балкона.",chem:"Универсальное средство" },
+  { id:"w2",name:"Мытьё подоконников",category:"windows",price:390,time:"20 мин",icon:"▱",desc:"Очистка подоконников и рам.",chem:"Средство для поверхностей" },
+  { id:"w3",name:"Мытьё окон снаружи",category:"windows",price:1490,time:"60 мин",icon:"▣",desc:"Демонстрационная услуга для доступных безопасных поверхностей.",chem:"Средство для стёкол" },
+  { id:"w4",name:"Москитные сетки",category:"windows",price:490,time:"20 мин",icon:"▦",desc:"Очистка съёмных сеток.",chem:"Мягкое моющее средство" },
+
+  { id:"o1",name:"Глажка белья",category:"other",price:790,time:"40 мин",icon:"♨",desc:"Глажка небольшого набора вещей.",chem:"Без химии" },
+  { id:"o2",name:"Смена постельного белья",category:"other",price:390,time:"15 мин",icon:"▱",desc:"Смена комплекта постельного белья.",chem:"Без химии" },
+  { id:"o3",name:"Пылесос мягкой мебели",category:"other",price:690,time:"30 мин",icon:"◉",desc:"Сухая очистка доступных поверхностей.",chem:"Без химии" },
+  { id:"o4",name:"Уход за комнатными растениями",category:"other",price:290,time:"15 мин",icon:"♧",desc:"Полив по инструкции владельца и протирка листьев.",chem:"Без химии" },
+  { id:"o5",name:"Вынос бытового мусора",category:"other",price:290,time:"10 мин",icon:"♲",desc:"Сбор и вынос небольшого пакета мусора.",chem:"Без химии" },
+  { id:"o6",name:"Чистка светильников",category:"other",price:590,time:"25 мин",icon:"☼",desc:"Очистка доступных выключенных светильников.",chem:"Мягкое средство" }
+];
+
+let cart = read(STORAGE.cart, []);
+let users = read(STORAGE.users, []);
+let orders = read(STORAGE.orders, []);
+let favorites = read(STORAGE.favorites, []);
+let reviews = read(STORAGE.reviews, []);
+let session = read(STORAGE.session, null);
+let appliedPromo = read(STORAGE.promo, null);
+let currentAuthMode = "login";
+let checkoutStep = 1;
+let selectedRating = 5;
+let currentReceipt = null;
+let currentProfileTab = "orders";
+let activeFilter = "all";
+let editingOrderId = null;
+
+function read(key, fallback) {
+  try {
+    const value = localStorage.getItem(key);
+    return value === null ? fallback : JSON.parse(value);
+  } catch {
+    return fallback;
+  }
+}
+
+function save(key, value) {
+  try {
+    localStorage.setItem(key, JSON.stringify(value));
+  } catch {
+    toast("Не удалось сохранить данные в браузере.", true);
+  }
+}
+
+function formatPrice(value) {
+  return money.format(Math.round(Number(value) || 0));
+}
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;"
+  })[char]);
+}
+
+function toast(message, error = false) {
+  const container = document.getElementById("toastContainer");
+  if (!container) return;
+  const item = document.createElement("div");
+  item.className = "toast" + (error ? " error" : "");
+  item.textContent = message;
+  container.append(item);
+  setTimeout(() => item.remove(), 3200);
+}
+
+function showOverlay() {
+  document.getElementById("overlay")?.classList.add("active");
+  document.body.classList.add("no-scroll");
+}
+
+function hideOverlayIfNothingOpen() {
+  const opened = document.querySelector(".side-panel.active, .modal.active");
+  if (!opened) {
+    document.getElementById("overlay")?.classList.remove("active");
+    document.body.classList.remove("no-scroll");
+  }
+}
+
+function openModal(id) {
+  closeAllPanels(false);
+  const modal = document.getElementById(id);
+  if (!modal) return;
+  modal.classList.add("active");
+  showOverlay();
+}
+
+function closeModal(id) {
+  document.getElementById(id)?.classList.remove("active");
+  hideOverlayIfNothingOpen();
+}
+
+function openPanel(id) {
+  closeAllPanels(false);
+  document.getElementById(id)?.classList.add("active");
+  showOverlay();
+}
+
+function closePanel(id) {
+  document.getElementById(id)?.classList.remove("active");
+  hideOverlayIfNothingOpen();
+}
+
+function closeAllPanels(resetOverlay = true) {
+  document.querySelectorAll(".side-panel.active,.modal.active").forEach(el => el.classList.remove("active"));
+  if (resetOverlay) {
+    document.getElementById("overlay")?.classList.remove("active");
+    document.body.classList.remove("no-scroll");
+  }
+}
+
+function currentUser() {
+  if (!session) return null;
+  return users.find(user => user.id === session.userId) || null;
+}
+
+function persistAll() {
+  save(STORAGE.cart, cart);
+  save(STORAGE.users, users);
+  save(STORAGE.orders, orders);
+  save(STORAGE.favorites, favorites);
+  save(STORAGE.reviews, reviews);
+  save(STORAGE.session, session);
+  save(STORAGE.promo, appliedPromo);
+}
+
+function setTheme(theme) {
+  const root = document.documentElement;
+  if (theme === "system") {
+    const dark = window.matchMedia?.("(prefers-color-scheme: dark)").matches;
+    root.dataset.theme = dark ? "dark" : "light";
+  } else {
+    root.dataset.theme = theme;
+  }
+  save(STORAGE.theme, theme);
+  const button = document.getElementById("themeToggle");
+  if (button) button.textContent = theme === "light" ? "☀" : theme === "system" ? "◐" : "☾";
+}
+
+function cycleTheme() {
+  const current = read(STORAGE.theme, "dark");
+  const next = current === "dark" ? "light" : current === "light" ? "system" : "dark";
+  setTheme(next);
+  toast("Тема изменена.");
+}
+
+/* ---------------------- Корзина ---------------------- */
+
+function mainItemPrice(serviceId, area = 50) {
+  const service = services[serviceId];
+  if (!service) return 0;
+  return service.price + Math.max(0, Number(area) - 50) * service.perMeter;
+}
+
+function addToCart(id, type = "extra") {
+  const source = type === "main" ? services[id] : extras.find(item => item.id === id);
+  if (!source) return;
+
+  if (type === "main") {
+    cart = cart.filter(item => item.type !== "main");
+    cart.unshift({ id, type, quantity: 1, area: 50 });
+  } else {
+    const existing = cart.find(item => item.id === id && item.type === "extra");
+    if (existing) existing.quantity = Math.min(20, existing.quantity + 1);
+    else cart.push({ id, type, quantity: 1 });
+  }
+
+  persistAll();
+  renderCart();
+  toast("Добавлено в корзину: " + source.name);
+}
+
+function itemDetails(item) {
+  if (item.type === "main") return services[item.id];
+  return extras.find(extra => extra.id === item.id);
+}
+
+function itemPrice(item) {
+  if (item.type === "main") return mainItemPrice(item.id, item.area || 50);
+  const detail = itemDetails(item);
+  return detail ? detail.price * item.quantity : 0;
+}
+
+function subtotal() {
+  return cart.reduce((sum, item) => sum + itemPrice(item), 0);
+}
+
+function discountAmount() {
+  if (!appliedPromo) return 0;
+  const sum = subtotal();
+  if (appliedPromo.code === "CLEAN10") return Math.round(sum * .10);
+  if (appliedPromo.code === "WELCOME500") return Math.min(500, sum);
+  return 0;
+}
+
+function total() {
+  return Math.max(0, subtotal() - discountAmount());
+}
+
+function changeQuantity(id, amount) {
+  const item = cart.find(entry => entry.id === id && entry.type === "extra");
+  if (!item) return;
+  item.quantity += amount;
+  if (item.quantity <= 0) cart = cart.filter(entry => entry !== item);
+  if (item.quantity > 20) item.quantity = 20;
+  persistAll();
+  renderCart();
+}
+
+function removeFromCart(id, type) {
+  cart = cart.filter(item => !(item.id === id && item.type === type));
+  if (!cart.some(item => item.type === "main")) editingOrderId = null;
+  persistAll();
+  renderCart();
+  toast("Позиция удалена.");
+}
+
+function updateArea(area) {
+  const main = cart.find(item => item.type === "main");
+  if (main) main.area = Math.max(10, Math.min(500, Number(area) || 50));
+  persistAll();
+  renderCart();
+}
+
+function renderCart() {
+  const list = document.getElementById("cartItems");
+  if (!list) return;
+
+  const count = cart.reduce((sum, item) => sum + (item.type === "main" ? 1 : item.quantity), 0);
+  document.getElementById("cartCount").textContent = count;
+
+  if (!cart.length) {
+    list.innerHTML = `<div class="empty-state"><div class="empty-icon">▢</div><h3>Корзина пока пуста</h3><p>Добавьте уборку или дополнительные услуги.</p></div>`;
+  } else {
+    list.innerHTML = cart.map(item => {
+      const detail = itemDetails(item);
+      if (!detail) return "";
+      const quantity = item.type === "main" ? 1 : item.quantity;
+      const price = itemPrice(item);
+      return `
+        <div class="cart-item">
+          <div>
+            <h4>${escapeHTML(detail.name)}</h4>
+            <small>${item.type === "main" ? "Основная уборка" : "Дополнительная услуга"}${item.type === "main" ? ` · ${item.area || 50} м²` : ""}</small>
+            ${item.type === "extra" ? `
+              <div class="cart-item-controls">
+                <button class="quantity-button" data-quantity="${escapeHTML(item.id)}" data-change="-1">−</button>
+                <strong>${quantity}</strong>
+                <button class="quantity-button" data-quantity="${escapeHTML(item.id)}" data-change="1">+</button>
+                <button class="remove-item" data-remove="${escapeHTML(item.id)}" data-type="extra">Удалить</button>
+              </div>` : ""}
+          </div>
+          <div class="cart-item-price">
+            ${formatPrice(price)}
+            <div><button class="remove-item" data-remove="${escapeHTML(item.id)}" data-type="${item.type}">Удалить</button></div>
+          </div>
+        </div>`;
+    }).join("");
+  }
+
+  document.getElementById("cartSubtotal").textContent = formatPrice(subtotal());
+  document.getElementById("cartDiscount").textContent = "−" + formatPrice(discountAmount());
+  document.getElementById("cartTotal").textContent = formatPrice(total());
+  document.getElementById("checkoutPreviewTotal").textContent = formatPrice(total());
+}
+
+function applyPromo() {
+  const input = document.getElementById("promoInput");
+  const message = document.getElementById("promoMessage");
+  const code = input.value.trim().toUpperCase();
+
+  if (!cart.length) {
+    message.textContent = "Сначала добавьте услугу в корзину.";
+    return;
+  }
+
+  if (!["CLEAN10", "WELCOME500"].includes(code)) {
+    appliedPromo = null;
+    save(STORAGE.promo, null);
+    message.textContent = "Промокод не найден.";
+    renderCart();
+    return;
+  }
+
+  appliedPromo = { code };
+  save(STORAGE.promo, appliedPromo);
+  message.textContent = code === "CLEAN10" ? "Скидка 10% применена." : "Скидка 500 ₽ применена.";
+  renderCart();
+  toast("Промокод применён.");
+}
+
+/* ---------------- Дополнительные услуги ---------------- */
+
+function renderExtras() {
+  const grid = document.getElementById("additionalGrid");
+  if (!grid) return;
+
+  const search = (document.getElementById("additionalSearch")?.value || "").trim().toLowerCase();
+  const filtered = extras.filter(item => {
+    const categoryMatches = activeFilter === "all" || item.category === activeFilter;
+    const searchMatches = (item.name + " " + item.desc).toLowerCase().includes(search);
+    return categoryMatches && searchMatches;
+  });
+
+  if (!filtered.length) {
+    grid.innerHTML = `<div class="profile-empty">Ничего не найдено. Попробуйте другой запрос.</div>`;
+    return;
+  }
+
+  grid.innerHTML = filtered.map(item => {
+    const favorite = favorites.includes(item.id);
+    return `
+      <article class="extra-card">
+        <div class="extra-card-top">
+          <span class="extra-icon">${item.icon}</span>
+          <button class="extra-favorite ${favorite ? "active" : ""}" data-favorite="${item.id}" type="button" aria-label="Добавить в избранное">${favorite ? "♥" : "♡"}</button>
+        </div>
+        <h3>${escapeHTML(item.name)}</h3>
+        <p>${escapeHTML(item.desc)}<br><small>Средство: ${escapeHTML(item.chem)}</small></p>
+        <div class="extra-meta">
+          <div><strong>${formatPrice(item.price)}</strong><br><small>${escapeHTML(item.time)}</small></div>
+          <button class="extra-add" data-extra-add="${item.id}" type="button">Добавить +</button>
+        </div>
+      </article>`;
+  }).join("");
+}
+
+function toggleFavorite(id) {
+  favorites = favorites.includes(id) ? favorites.filter(item => item !== id) : [...favorites, id];
+  save(STORAGE.favorites, favorites);
+  renderExtras();
+  if (document.getElementById("profileModal").classList.contains("active")) renderProfileContent();
+}
+
+/* ---------------------- Авторизация ---------------------- */
+
+function openAuth(mode = "login") {
+  currentAuthMode = mode;
+  updateAuthForm();
+  openModal("authModal");
+}
+
+function updateAuthForm() {
+  const register = currentAuthMode === "register";
+  document.getElementById("loginTab").classList.toggle("active", !register);
+  document.getElementById("registerTab").classList.toggle("active", register);
+  document.getElementById("authTitle").textContent = register ? "Создать аккаунт" : "Добро пожаловать";
+  document.getElementById("authDescription").textContent = register ? "Придумайте логин и пароль для демонстрационного профиля." : "Войдите, чтобы продолжить оформление заказа.";
+  document.getElementById("authSubmitButton").textContent = register ? "Зарегистрироваться" : "Войти";
+  document.getElementById("confirmPasswordGroup").hidden = !register;
+  document.getElementById("authPasswordConfirm").required = register;
+  document.getElementById("authPassword").autocomplete = register ? "new-password" : "current-password";
+  document.getElementById("authError").textContent = "";
+}
+
+function handleAuth(event) {
+  event.preventDefault();
+  const login = document.getElementById("authLogin").value.trim();
+  const password = document.getElementById("authPassword").value;
+  const confirm = document.getElementById("authPasswordConfirm").value;
+  const error = document.getElementById("authError");
+
+  if (!/^[A-Za-z0-9_]{3,24}$/.test(login)) {
+    error.textContent = "Логин: от 3 до 24 символов, только латиница, цифры и _.";
+    return;
+  }
+  if (password.length < 6 || password.length > 64) {
+    error.textContent = "Пароль должен содержать от 6 до 64 символов.";
+    return;
+  }
+
+  if (currentAuthMode === "register") {
+    if (users.some(user => user.login.toLowerCase() === login.toLowerCase())) {
+      error.textContent = "Такой логин уже зарегистрирован.";
+      return;
+    }
+    if (password !== confirm) {
+      error.textContent = "Пароли не совпадают.";
+      return;
+    }
+
+    const user = {
+      id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+      login,
+      password,
+      createdAt: new Date().toISOString(),
+      displayName: login
+    };
+    users.push(user);
+    session = { userId: user.id };
+    persistAll();
+    updateAccountButton();
+    closeModal("authModal");
+    toast("Аккаунт создан. Добро пожаловать!");
+    continueAfterLogin();
+  } else {
+    const user = users.find(entry => entry.login.toLowerCase() === login.toLowerCase() && entry.password === password);
+    if (!user) {
+      error.textContent = "Неверный логин или пароль.";
+      return;
+    }
+    session = { userId: user.id };
+    save(STORAGE.session, session);
+    updateAccountButton();
+    closeModal("authModal");
+    toast("Вы успешно вошли.");
+    continueAfterLogin();
+  }
+}
+
+function continueAfterLogin() {
+  if (window.pendingCheckout) {
+    window.pendingCheckout = false;
+    startCheckout();
+  }
+}
+
+function updateAccountButton() {
+  const user = currentUser();
+  document.getElementById("accountButtonText").textContent = user ? user.login : "Войти";
+}
+
+function logout() {
+  session = null;
+  save(STORAGE.session, null);
+  updateAccountButton();
+  closeModal("profileModal");
+  toast("Вы вышли из аккаунта.");
+}
+
+/* ---------------------- Личный кабинет ---------------------- */
+
+function openProfile() {
+  const user = currentUser();
+  if (!user) return openAuth("login");
+  currentProfileTab = "orders";
+  document.querySelectorAll(".profile-tab").forEach(tab => tab.classList.toggle("active", tab.dataset.profileTab === currentProfileTab));
+  renderProfileContent();
+  openModal("profileModal");
+}
+
+function renderProfileContent() {
+  const user = currentUser();
+  const content = document.getElementById("profileContent");
+  if (!user || !content) return;
+
+  if (currentProfileTab === "orders") {
+    const mine = orders.filter(order => order.userId === user.id).slice().reverse();
+    content.innerHTML = mine.length ? mine.map(order => `
+      <article class="profile-order">
+        <div class="profile-order-top">
+          <div><strong>${escapeHTML(order.number)}</strong><br><small>${escapeHTML(order.date)} · ${escapeHTML(order.time)}</small></div>
+          <span class="order-status">Демо · завершён</span>
+        </div>
+        <p style="font-size:11px;margin:10px 0 0;color:var(--muted)">${escapeHTML(order.items.map(item => item.name).join(", "))}</p>
+        <div class="profile-order-top" style="margin-top:9px"><small>${escapeHTML(order.address)}</small><strong>${formatPrice(order.total)}</strong></div>
+        <div class="profile-order-actions">
+          <button class="small-action" data-repeat="${order.id}">Повторить</button>
+          <button class="small-action" data-edit-order="${order.id}">Изменить</button>
+          <button class="small-action danger" data-delete-order="${order.id}">Удалить</button>
+          <button class="small-action" data-order-receipt="${order.id}">Чек</button>
+        </div>
+      </article>`).join("") : `<div class="profile-empty">У вас пока нет демонстрационных заказов.</div>`;
+  } else if (currentProfileTab === "favorites") {
+    const items = favorites.map(id => extras.find(item => item.id === id)).filter(Boolean);
+    content.innerHTML = items.length ? items.map(item => `
+      <div class="favorite-row"><span>${escapeHTML(item.name)} · ${formatPrice(item.price)}</span>
+      <button class="small-action" data-favorite-add="${item.id}">В корзину</button></div>`).join("") : `<div class="profile-empty">В избранном пока ничего нет.</div>`;
+  } else {
+    content.innerHTML = `
+      <form id="profileSettingsForm">
+        <div class="form-group"><label for="profileDisplayName">Отображаемое имя</label>
+        <input id="profileDisplayName" maxlength="30" value="${escapeHTML(user.displayName || user.login)}"></div>
+        <div class="form-group"><label>Логин</label><input value="${escapeHTML(user.login)}" disabled></div>
+        <button class="primary-button" type="submit">Сохранить профиль</button>
+      </form>
+      <p style="color:var(--muted);font-size:10px;margin-top:15px">Учебный профиль хранится только в браузере.</p>`;
+  }
+}
+
+function saveProfileSettings(event) {
+  event.preventDefault();
+  const user = currentUser();
+  if (!user) return;
+  const name = document.getElementById("profileDisplayName").value.trim();
+  if (!name) return toast("Введите отображаемое имя.", true);
+  user.displayName = name;
+  persistAll();
+  toast("Профиль обновлён.");
+  renderProfileContent();
+}
+
+function deleteOrder(id) {
+  if (!confirm("Удалить этот демонстрационный заказ?")) return;
+  orders = orders.filter(order => order.id !== id);
+  save(STORAGE.orders, orders);
+  renderProfileContent();
+  toast("Заказ удалён.");
+}
+
+function repeatOrder(id) {
+  const order = orders.find(item => item.id === id);
+  if (!order) return;
+  cart = order.items.map(item => ({ id: item.id, type: item.type, quantity: item.quantity || 1, area: item.area || 50 }));
+  appliedPromo = null;
+  persistAll();
+  renderCart();
+  closeModal("profileModal");
+  openPanel("cartPanel");
+  toast("Заказ скопирован в корзину.");
+}
+
+function editOrder(id) {
+  const order = orders.find(item => item.id === id);
+  if (!order) return;
+  editingOrderId = id;
+  cart = order.items.map(item => ({ id: item.id, type: item.type, quantity: item.quantity || 1, area: item.area || 50 }));
+  appliedPromo = null;
+  persistAll();
+  renderCart();
+  closeModal("profileModal");
+  openPanel("cartPanel");
+  toast("Измените позиции и оформите заказ заново. Исходный заказ останется в истории.");
+}
+
+function showOrderReceipt(id) {
+  const order = orders.find(item => item.id === id);
+  if (!order) return;
+  currentReceipt = order;
+  renderReceipt(order);
+  openModal("receiptModal");
+}
+
+/* ---------------------- Оформление заказа ---------------------- */
+
+function startCheckout() {
+  if (!cart.length) {
+    toast("Сначала добавьте услуги в корзину.", true);
+    return;
+  }
+  if (!currentUser()) {
+    window.pendingCheckout = true;
+    closePanel("cartPanel");
+    openAuth("login");
+    toast("Для продолжения необходимо войти или зарегистрироваться.");
+    return;
+  }
+
+  closePanel("cartPanel");
+  checkoutStep = 1;
+  updateCheckoutStep();
+  updateCheckoutPreview();
+  openModal("checkoutModal");
+}
+
+function updateCheckoutPreview() {
+  const area = Number(document.getElementById("apartmentArea").value) || 50;
+  updateArea(area);
+  document.getElementById("checkoutPreviewTotal").textContent = formatPrice(total());
+}
+
+function updateCheckoutStep() {
+  document.querySelectorAll(".checkout-page").forEach(page => {
+    page.classList.toggle("active", Number(page.dataset.checkoutPage) === checkoutStep);
+  });
+  document.querySelectorAll(".checkout-step").forEach(step => {
+    step.classList.toggle("active", Number(step.dataset.step) <= checkoutStep);
+  });
+  if (checkoutStep === 3) renderFinalSummary();
+}
+
+function validateCheckoutPage(step) {
+  if (step === 1) {
+    const area = Number(document.getElementById("apartmentArea").value);
+    const date = document.getElementById("cleaningDate").value;
+    const time = document.getElementById("cleaningTime").value;
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    if (!Number.isFinite(area) || area < 10 || area > 500) {
+      toast("Площадь должна быть от 10 до 500 м².", true);
+      return false;
+    }
+    if (!date || new Date(date + "T00:00:00") < today) {
+      toast("Выберите сегодняшнюю или будущую дату.", true);
+      return false;
+    }
+    if (!time) {
+      toast("Выберите время уборки.", true);
+      return false;
+    }
+    updateArea(area);
+  }
+
+  if (step === 2) {
+    const address = document.getElementById("address").value.trim();
+    const apartment = document.getElementById("apartment").value.trim();
+    if (address.length < 4 || !apartment) {
+      toast("Заполните адрес и номер квартиры.", true);
+      return false;
+    }
+  }
+  return true;
+}
+
+function renderFinalSummary() {
+  const main = cart.find(item => item.type === "main");
+  const area = main?.area || Number(document.getElementById("apartmentArea").value) || 50;
+  const date = document.getElementById("cleaningDate").value;
+  const time = document.getElementById("cleaningTime").value;
+  const address = document.getElementById("address").value.trim();
+  const entrance = document.getElementById("entrance").value.trim();
+  const floor = document.getElementById("floor").value.trim();
+  const apartment = document.getElementById("apartment").value.trim();
+  const comment = document.getElementById("customerComment").value.trim();
+
+  const lines = cart.map(item => {
+    const detail = itemDetails(item);
+    return `<div class="summary-line"><span>${escapeHTML(detail?.name || "Услуга")} × ${item.type === "main" ? 1 : item.quantity}</span><strong>${formatPrice(itemPrice(item))}</strong></div>`;
+  }).join("");
+
+  document.getElementById("finalOrderSummary").innerHTML = `
+    ${lines}
+    <div class="summary-line"><span>Площадь</span><strong>${area} м²</strong></div>
+    <div class="summary-line"><span>Дата и время</span><strong>${escapeHTML(date)} · ${escapeHTML(time)}</strong></div>
+    <div class="summary-line"><span>Адрес</span><strong>${escapeHTML(address)}</strong></div>
+    <div class="summary-line"><span>Подъезд / этаж / квартира</span><strong>${escapeHTML(entrance || "—")} / ${escapeHTML(floor || "—")} / ${escapeHTML(apartment)}</strong></div>
+    ${comment ? `<div class="summary-line"><span>Комментарий</span><strong>${escapeHTML(comment)}</strong></div>` : ""}
+    <div class="summary-line"><span>Сумма</span><strong>${formatPrice(subtotal())}</strong></div>
+    <div class="summary-line"><span>Скидка</span><strong>−${formatPrice(discountAmount())}</strong></div>
+    <div class="summary-line"><strong>Итого</strong><strong>${formatPrice(total())}</strong></div>`;
+}
+
+function finishDemoPayment() {
+  if (!currentUser()) {
+    closeModal("checkoutModal");
+    openAuth("login");
+    return;
+  }
+  if (!cart.length) {
+    closeModal("checkoutModal");
+    toast("Корзина пуста.", true);
+    return;
+  }
+
+  const user = currentUser();
+  const main = cart.find(item => item.type === "main");
+  const orderItems = cart.map(item => {
+    const detail = itemDetails(item);
+    return {
+      id: item.id,
+      type: item.type,
+      name: detail?.name || "Услуга",
+      quantity: item.type === "main" ? 1 : item.quantity,
+      area: item.area || 50,
+      price: itemPrice(item)
+    };
+  });
+
+  const number = "CH-" + String(Date.now()).slice(-8);
+  const order = {
+    id: crypto.randomUUID ? crypto.randomUUID() : String(Date.now()),
+    number,
+    userId: user.id,
+    items: orderItems,
+    area: main?.area || 50,
+    date: document.getElementById("cleaningDate").value,
+    time: document.getElementById("cleaningTime").value,
+    address: document.getElementById("address").value.trim(),
+    entrance: document.getElementById("entrance").value.trim(),
+    floor: document.getElementById("floor").value.trim(),
+    apartment: document.getElementById("apartment").value.trim(),
+    comment: document.getElementById("customerComment").value.trim(),
+    subtotal: subtotal(),
+    discount: discountAmount(),
+    total: total(),
+    promo: appliedPromo?.code || "",
+    createdAt: new Date().toISOString(),
+    status: "Демонстрационный"
+  };
+
+  orders.push(order);
+  save(STORAGE.orders, orders);
+  currentReceipt = order;
+
+  cart = [];
+  appliedPromo = null;
+  editingOrderId = null;
+  persistAll();
+  renderCart();
+  closeModal("checkoutModal");
+
+  document.getElementById("successOrderNumber").textContent = order.number;
+  document.getElementById("successOrderTotal").textContent = formatPrice(order.total);
+  openModal("successModal");
+}
+
+function renderReceipt(order) {
+  const content = document.getElementById("receiptContent");
+  content.innerHTML = `
+    <div style="text-align:center">
+      <div class="logo" style="justify-content:center">✦ clean<span class="logo-accent">home</span></div>
+      <h2 id="receiptTitle">Демонстрационный чек</h2>
+      <p>Учебный проект. Не является кассовым или платёжным документом.</p>
+    </div>
+    <div class="receipt-row"><span>Номер заказа</span><strong>${escapeHTML(order.number)}</strong></div>
+    <div class="receipt-row"><span>Дата создания</span><strong>${new Date(order.createdAt).toLocaleString("ru-RU")}</strong></div>
+    <div class="receipt-row"><span>Планируемая дата</span><strong>${escapeHTML(order.date)} · ${escapeHTML(order.time)}</strong></div>
+    <div class="receipt-row"><span>Адрес</span><strong>${escapeHTML(order.address)}, кв. ${escapeHTML(order.apartment)}</strong></div>
+    ${order.items.map(item => `<div class="receipt-row"><span>${escapeHTML(item.name)} × ${item.quantity}</span><strong>${formatPrice(item.price)}</strong></div>`).join("")}
+    <div class="receipt-row"><span>Сумма</span><strong>${formatPrice(order.subtotal)}</strong></div>
+    <div class="receipt-row"><span>Скидка</span><strong>−${formatPrice(order.discount)}</strong></div>
+    <div class="receipt-row receipt-total"><span>Итого</span><strong>${formatPrice(order.total)}</strong></div>
+    <p style="text-align:center;margin-top:20px">Оплата имитирована. Денежные средства не списывались. Реальная услуга не заказана.</p>`;
+}
+
+/* ---------------------- Отзывы ---------------------- */
+
+function openReview() {
+  selectedRating = 5;
+  updateRating();
+  document.getElementById("reviewText").value = "";
+  document.getElementById("reviewError").textContent = "";
+  openModal("reviewModal");
+}
+
+function updateRating() {
+  document.querySelectorAll("#ratingPicker button").forEach(button => {
+    button.classList.toggle("active", Number(button.dataset.rating) <= selectedRating);
+  });
+}
+
+function submitReview(event) {
+  event.preventDefault();
+  const text = document.getElementById("reviewText").value.trim();
+  if (text.length < 5) {
+    document.getElementById("reviewError").textContent = "Напишите немного подробнее.";
+    return;
+  }
+  reviews.push({
+    id: Date.now(),
+    rating: selectedRating,
+    text,
+    createdAt: new Date().toISOString(),
+    user: currentUser()?.login || "Гость",
+    demo: true
+  });
+  save(STORAGE.reviews, reviews);
+  closeModal("reviewModal");
+  toast("Демонстрационный отзыв сохранён.");
+}
+
+/* ---------------------- Дата ---------------------- */
+
+function setMinimumDate() {
+  const input = document.getElementById("cleaningDate");
+  if (!input) return;
+  const today = new Date();
+  const localDate = new Date(today.getTime() - today.getTimezoneOffset() * 60000).toISOString().slice(0,10);
+  input.min = localDate;
+  if (!input.value || input.value < localDate) input.value = localDate;
+}
+
+/* ---------------------- События ---------------------- */
+
+document.addEventListener("click", event => {
+  const target = event.target;
+
+  const addMain = target.closest("[data-service]");
+  if (addMain) return addToCart(addMain.dataset.service, "main");
+
+  const addExtra = target.closest("[data-extra-add]");
+  if (addExtra) return addToCart(addExtra.dataset.extraAdd, "extra");
+
+  const favorite = target.closest("[data-favorite]");
+  if (favorite) return toggleFavorite(favorite.dataset.favorite);
+
+  const quantity = target.closest("[data-quantity]");
+  if (quantity) return changeQuantity(quantity.dataset.quantity, Number(quantity.dataset.change));
+
+  const remove = target.closest("[data-remove]");
+  if (remove) return removeFromCart(remove.dataset.remove, remove.dataset.type);
+
+  const repeat = target.closest("[data-repeat]");
+  if (repeat) return repeatOrder(repeat.dataset.repeat);
+
+  const edit = target.closest("[data-edit-order]");
+  if (edit) return editOrder(edit.dataset.editOrder);
+
+  const removeOrder = target.closest("[data-delete-order]");
+  if (removeOrder) return deleteOrder(removeOrder.dataset.deleteOrder);
+
+  const receipt = target.closest("[data-order-receipt]");
+  if (receipt) return showOrderReceipt(receipt.dataset.orderReceipt);
+
+  const favoriteAdd = target.closest("[data-favorite-add]");
+  if (favoriteAdd) {
+    addToCart(favoriteAdd.dataset.favoriteAdd, "extra");
+    return;
+  }
+
+  const close = target.closest("[data-close]");
+  if (close) {
+    const name = close.dataset.close;
+    closeModal(name);
+    closePanel(name === "cart" ? "cartPanel" : name);
+    return;
+  }
+
+  const profileTab = target.closest("[data-profile-tab]");
+  if (profileTab) {
+    currentProfileTab = profileTab.dataset.profileTab;
+    document.querySelectorAll(".profile-tab").forEach(tab => tab.classList.toggle("active", tab === profileTab));
+    renderProfileContent();
+  }
+});
+
+document.getElementById("themeToggle").addEventListener("click", cycleTheme);
+document.getElementById("openCartButton").addEventListener("click", () => {
+  renderCart();
+  openPanel("cartPanel");
+});
+document.getElementById("accountButton").addEventListener("click", () => currentUser() ? openProfile() : openAuth("login"));
+document.getElementById("footerAccountButton").addEventListener("click", () => currentUser() ? openProfile() : openAuth("login"));
+document.getElementById("footerCartButton").addEventListener("click", () => openPanel("cartPanel"));
+document.getElementById("checkoutButton").addEventListener("click", startCheckout);
+document.getElementById("applyPromoButton").addEventListener("click", applyPromo);
+document.getElementById("loginTab").addEventListener("click", () => { currentAuthMode = "login"; updateAuthForm(); });
+document.getElementById("registerTab").addEventListener("click", () => { currentAuthMode = "register"; updateAuthForm(); });
+document.getElementById("authForm").addEventListener("submit", handleAuth);
+document.getElementById("logoutButton").addEventListener("click", logout);
+document.getElementById("leaveReviewButton").addEventListener("click", openReview);
+document.getElementById("reviewForm").addEventListener("submit", submitReview);
+document.getElementById("ratingPicker").addEventListener("click", event => {
+  const button = event.target.closest("[data-rating]");
+  if (!button) return;
+  selectedRating = Number(button.dataset.rating);
+  updateRating();
+});
+document.getElementById("profileContent").addEventListener("submit", event => {
+  if (event.target.id === "profileSettingsForm") saveProfileSettings(event);
+});
+document.getElementById("additionalSearch").addEventListener("input", renderExtras);
+document.getElementById("additionalFilters").addEventListener("click", event => {
+  const button = event.target.closest("[data-category]");
+  if (!button) return;
+  activeFilter = button.dataset.category;
+  document.querySelectorAll(".filter-button").forEach(item => item.classList.toggle("active", item === button));
+  renderExtras();
+});
+document.getElementById("apartmentArea").addEventListener("input", updateCheckoutPreview);
+document.getElementById("checkoutNext1").addEventListener("click", () => {
+  if (validateCheckoutPage(1)) {
+    checkoutStep = 2;
+    updateCheckoutStep();
+  }
+});
+document.getElementById("checkoutNext2").addEventListener("click", () => {
+  if (validateCheckoutPage(2)) {
+    checkoutStep = 3;
+    updateCheckoutStep();
+  }
+});
+document.getElementById("checkoutBack2").addEventListener("click", () => { checkoutStep = 1; updateCheckoutStep(); });
+document.getElementById("checkoutBack3").addEventListener("click", () => { checkoutStep = 2; updateCheckoutStep(); });
+document.getElementById("demoPayButton").addEventListener("click", finishDemoPayment);
+document.getElementById("viewReceiptButton").addEventListener("click", () => {
+  if (!currentReceipt) return;
+  closeModal("successModal");
+  renderReceipt(currentReceipt);
+  openModal("receiptModal");
+});
+document.getElementById("successCloseButton").addEventListener("click", () => closeModal("successModal"));
+document.getElementById("printReceiptButton").addEventListener("click", () => window.print());
+document.getElementById("mobileMenuButton").addEventListener("click", () => document.getElementById("mainNav").classList.toggle("open"));
+
+document.getElementById("mainNav").addEventListener("click", event => {
+  if (event.target.closest("a")) document.getElementById("mainNav").classList.remove("open");
+});
+
+document.getElementById("overlay").addEventListener("click", () => closeAllPanels());
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape") closeAllPanels();
+});
+
+/* ---------------------- Запуск ---------------------- */
+
+function init() {
+  const theme = read(STORAGE.theme, "dark");
+  setTheme(theme);
+  updateAccountButton();
+  renderExtras();
+  renderCart();
+  setMinimumDate();
+
+  // Синхронизация даты с часовым поясом устройства.
+  window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
+    if (read(STORAGE.theme, "dark") === "system") setTheme("system");
+  });
+
+  // Восстановление только корректных демонстрационных данных.
+  if (!Array.isArray(cart)) cart = [];
+  if (!Array.isArray(users)) users = [];
+  if (!Array.isArray(orders)) orders = [];
+  if (!Array.isArray(favorites)) favorites = [];
+
+  // Если сохранённый сеанс больше не существует — сбрасываем его.
+  if (session && !users.some(user => user.id === session.userId)) {
+    session = null;
+    save(STORAGE.session, null);
+  }
+
+  persistAll();
+}
+
+init();

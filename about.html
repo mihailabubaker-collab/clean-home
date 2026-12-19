@@ -1,0 +1,229 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Информация об учебном проекте Clean Home.">
+  <title>О проекте — Clean Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+  <script src="./script.js" defer></script>
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="./index.html" class="logo"><span class="logo-icon">✦</span><span>clean<span class="logo-accent">home</span></span></a>
+      <nav class="main-nav" id="mainNav">
+        <a href="./index.html#services">Услуги</a>
+        <a href="./index.html#additional">Дополнительно</a>
+        <a href="./index.html#advantages">Преимущества</a>
+        <a href="./index.html#faq">Вопросы</a>
+      </nav>
+      <div class="header-actions">
+        <button class="icon-button theme-toggle" id="themeToggle" type="button" aria-label="Сменить тему">☾</button>
+        <button class="header-account" id="accountButton" type="button"><span class="account-icon">♙</span><span id="accountButtonText">Войти</span></button>
+        <button class="cart-button" id="openCartButton" type="button">Корзина <span class="cart-count" id="cartCount">0</span></button>
+        <button class="mobile-menu-button" id="mobileMenuButton" type="button">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="demo-notice">
+    <div class="container demo-notice-inner">
+      <span class="demo-notice-icon">ⓘ</span>
+      <span><strong>Учебный проект.</strong> Clean Home не оказывает реальные услуги. Все функции предназначены для демонстрации.</span>
+    </div>
+  </div>
+
+  <main class="info-page">
+    <div class="container">
+      <article class="info-card">
+        <div class="eyebrow">ЗНАКОМСТВО С ПРОЕКТОМ</div>
+        <h1>О проекте Clean Home</h1>
+        <p>
+          Clean Home — учебный веб-проект, посвящённый концепции онлайн-сервиса
+          выбора и оформления услуг по уборке квартир.
+        </p>
+
+        <div class="info-banner">
+          <strong>Важно:</strong> Clean Home не является действующей клининговой
+          компанией. Реальные услуги уборки не оказываются. Все цены, отзывы,
+          аккаунты, заказы и платёжные операции являются демонстрационными.
+        </div>
+
+        <h2>Идея проекта</h2>
+        <p>
+          Основная идея заключается в том, чтобы показать, как пользователь
+          может самостоятельно выбрать подходящий вид уборки, указать площадь
+          помещения, добавить дополнительные услуги и увидеть предварительную
+          стоимость заказа.
+        </p>
+        <p>
+          Вместо необходимости связываться с оператором предполагается удобный
+          интерфейс с каталогом услуг и корзиной, напоминающий привычные
+          интернет-магазины.
+        </p>
+
+        <h2>Возможности демонстрационного сайта</h2>
+        <ul>
+          <li>Каталог из шести основных видов уборки.</li>
+          <li>Каталог из тридцати дополнительных услуг.</li>
+          <li>Корзина с изменением количества и удалением позиций.</li>
+          <li>Автоматический расчёт стоимости с учётом площади квартиры.</li>
+          <li>Промокоды и демонстрационные скидки.</li>
+          <li>Регистрация и вход по логину и паролю.</li>
+          <li>Личный кабинет, история заказов и избранное.</li>
+          <li>Выбор даты и времени, заполнение демонстрационного адреса.</li>
+          <li>Имитация оплаты и формирование электронного чека.</li>
+          <li>Переключение светлой и тёмной темы оформления.</li>
+        </ul>
+
+        <h2>Технологии</h2>
+        <p>
+          Проект построен с использованием HTML, CSS и JavaScript.
+          Для демонстрационного хранения данных применяется локальное
+          хранилище браузера (localStorage). Отдельный сервер и база данных
+          не используются.
+        </p>
+
+        <h2>Назначение</h2>
+        <p>
+          Проект предназначен для изучения основ веб-разработки, построения
+          интерфейсов, работы с формами, событиями JavaScript, локальным
+          хранением данных и адаптивной вёрсткой.
+        </p>
+
+        <h2>Ограничения</h2>
+        <p>
+          Сайт не принимает реальные заказы, не связывается с исполнителями,
+          не обрабатывает банковские карты и не проводит настоящие платежи.
+          Демонстрационные аккаунты и данные не следует использовать для
+          хранения реальной личной информации.
+        </p>
+
+        <a class="info-back" href="./index.html">← Вернуться на главную</a>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a href="./index.html" class="logo footer-logo"><span class="logo-icon">✦</span><span>clean<span class="logo-accent">home</span></span></a>
+          <p>Чистота начинается с заботы о доме.</p>
+          <span class="footer-demo-label">Учебный демонстрационный проект</span>
+        </div>
+        <div class="footer-column">
+          <strong>Навигация</strong>
+          <a href="./index.html#services">Услуги</a>
+          <a href="./index.html#additional">Дополнительные услуги</a>
+          <a href="./index.html#faq">Вопросы</a>
+        </div>
+        <div class="footer-column">
+          <strong>Информация</strong>
+          <a href="./about.html">О проекте</a>
+          <a href="./privacy.html">Политика конфиденциальности</a>
+          <a href="./terms.html">Условия использования</a>
+        </div>
+        <div class="footer-column">
+          <strong>Аккаунт</strong>
+          <button id="footerAccountButton" type="button">Войти или зарегистрироваться</button>
+          <button id="footerCartButton" type="button">Открыть корзину</button>
+        </div>
+      </div>
+      <div class="footer-disclaimer">
+        <strong>Демонстрационный проект</strong>
+        <p>Clean Home создан исключительно в образовательных целях. Реальные услуги не оказываются. Все цены, отзывы и сведения условны. Оформление заказов и оплата являются имитацией и не создают реальных обязательств.</p>
+      </div>
+      <div class="footer-bottom"><span>© 2026 Clean Home. Учебный проект.</span><span>Демонстрационная версия</span></div>
+    </div>
+  </footer>
+
+  <div class="overlay" id="overlay"></div>
+  <aside class="side-panel cart-panel" id="cartPanel">
+    <div class="panel-header"><div><span class="eyebrow">ВАШ ВЫБОР</span><h2>Корзина</h2></div><button class="close-button" data-close="cartPanel" type="button">×</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-summary">
+      <div class="cart-subtotal-row"><span>Промежуточная сумма</span><strong id="cartSubtotal">0 ₽</strong></div>
+      <div class="cart-discount-row"><span>Скидка</span><strong id="cartDiscount">0 ₽</strong></div>
+      <div class="promo-area"><label for="promoInput">Промокод</label><div class="promo-input-row"><input id="promoInput" placeholder="Введите промокод"><button id="applyPromoButton" type="button">Применить</button></div><small id="promoMessage">CLEAN10 или WELCOME500</small></div>
+      <div class="cart-total-row"><span>Итого</span><strong id="cartTotal">0 ₽</strong></div>
+      <button class="primary-button full-button" id="checkoutButton" type="button">Перейти к оформлению →</button>
+      <p class="cart-demo-note">Демонстрационный заказ. Реальная оплата не производится.</p>
+    </div>
+  </aside>
+
+  <!-- Общие модальные окна авторизации, профиля и оформления -->
+  <div class="modal" id="authModal"><div class="modal-card auth-card">
+    <button class="close-button modal-close" data-close="authModal" type="button">×</button>
+    <div class="modal-heading"><div class="modal-logo">✦</div><span class="eyebrow">ЛИЧНЫЙ КАБИНЕТ</span><h2 id="authTitle">Добро пожаловать</h2><p id="authDescription">Войдите, чтобы продолжить.</p></div>
+    <div class="auth-tabs"><button class="auth-tab active" id="loginTab" type="button">Вход</button><button class="auth-tab" id="registerTab" type="button">Регистрация</button></div>
+    <form id="authForm">
+      <div class="form-group"><label for="authLogin">Логин</label><input id="authLogin" name="login" minlength="3" maxlength="24" pattern="[A-Za-z0-9_]+" autocomplete="username" required><small>Латиница, цифры и _</small></div>
+      <div class="form-group"><label for="authPassword">Пароль</label><input id="authPassword" name="password" type="password" minlength="6" maxlength="64" autocomplete="current-password" required></div>
+      <div class="form-group" id="confirmPasswordGroup" hidden><label for="authPasswordConfirm">Повторите пароль</label><input id="authPasswordConfirm" name="passwordConfirm" type="password" minlength="6" maxlength="64"></div>
+      <div class="form-error" id="authError"></div><button class="primary-button full-button" id="authSubmitButton" type="submit">Войти</button>
+    </form>
+    <p class="auth-demo-note">Учебная авторизация. Не используйте настоящие пароли.</p>
+  </div></div>
+
+  <div class="modal" id="profileModal"><div class="modal-card profile-card">
+    <button class="close-button modal-close" data-close="profileModal" type="button">×</button>
+    <div class="profile-heading"><div class="profile-avatar" id="profileAvatar">U</div><div><span class="eyebrow">ВАШ АККАУНТ</span><h2 id="profileTitle">Личный кабинет</h2><p id="profileLogin"></p></div></div>
+    <div class="profile-tabs"><button class="profile-tab active" data-profile-tab="orders" type="button">Заказы</button><button class="profile-tab" data-profile-tab="favorites" type="button">Избранное</button><button class="profile-tab" data-profile-tab="settings" type="button">Профиль</button></div>
+    <div class="profile-content" id="profileContent"></div>
+    <div class="profile-footer"><button class="secondary-button" id="logoutButton" type="button">Выйти из аккаунта</button></div>
+  </div></div>
+
+  <div class="modal" id="checkoutModal"><div class="modal-card checkout-card">
+    <button class="close-button modal-close" data-close="checkoutModal" type="button">×</button>
+    <div class="modal-heading checkout-heading"><span class="eyebrow">ПОСЛЕДНИЕ ШАГИ</span><h2 id="checkoutTitle">Оформление заказа</h2><p>Заполните демонстрационные данные.</p></div>
+    <div class="checkout-steps"><div class="checkout-step active" data-step="1"><span>1</span><small>Детали</small></div><div class="checkout-step-line"></div><div class="checkout-step" data-step="2"><span>2</span><small>Адрес</small></div><div class="checkout-step-line"></div><div class="checkout-step" data-step="3"><span>3</span><small>Оплата</small></div></div>
+    <form id="checkoutForm">
+      <section class="checkout-page active" data-checkout-page="1">
+        <h3>Параметры уборки</h3>
+        <div class="form-group"><label for="apartmentArea">Площадь квартиры, м²</label><input id="apartmentArea" type="number" min="10" max="500" value="50" required><small>Базовая стоимость включает площадь до 50 м².</small></div>
+        <div class="form-row"><div class="form-group"><label for="cleaningDate">Дата</label><input id="cleaningDate" type="date" required></div><div class="form-group"><label for="cleaningTime">Время</label><select id="cleaningTime" required><option value="">Выберите время</option><option>09:00</option><option>11:00</option><option>13:00</option><option>15:00</option><option>17:00</option><option>19:00</option></select></div></div>
+        <div class="checkout-price-preview"><span>Предварительная стоимость</span><strong id="checkoutPreviewTotal">0 ₽</strong></div>
+        <button class="primary-button full-button" id="checkoutNext1" type="button">Продолжить →</button>
+      </section>
+      <section class="checkout-page" data-checkout-page="2">
+        <h3>Адрес и детали</h3>
+        <div class="form-group"><label for="address">Улица и дом</label><input id="address" maxlength="120" required></div>
+        <div class="form-row three-columns"><div class="form-group"><label for="entrance">Подъезд</label><input id="entrance" maxlength="10"></div><div class="form-group"><label for="floor">Этаж</label><input id="floor" maxlength="10"></div><div class="form-group"><label for="apartment">Квартира</label><input id="apartment" maxlength="10" required></div></div>
+        <div class="form-group"><label for="customerComment">Комментарий</label><textarea id="customerComment" rows="3" maxlength="500"></textarea></div>
+        <div class="checkout-demo-warning"><strong>ⓘ Демонстрация</strong><p>Не указывайте реальные персональные данные.</p></div>
+        <div class="checkout-navigation"><button class="secondary-button" id="checkoutBack2" type="button">← Назад</button><button class="primary-button" id="checkoutNext2" type="button">Продолжить →</button></div>
+      </section>
+      <section class="checkout-page" data-checkout-page="3">
+        <h3>Проверка заказа</h3><div class="final-order-summary" id="finalOrderSummary"></div>
+        <div class="checkout-demo-warning"><strong>Это учебная имитация оплаты</strong><p>Банковские карты и платёжные данные не нужны. Деньги не списываются.</p></div>
+        <div class="checkout-navigation"><button class="secondary-button" id="checkoutBack3" type="button">← Назад</button><button class="primary-button" id="demoPayButton" type="button">Имитировать оплату →</button></div>
+      </section>
+    </form>
+  </div></div>
+
+  <div class="modal" id="successModal"><div class="modal-card success-card">
+    <button class="close-button modal-close" data-close="successModal" type="button">×</button>
+    <div class="success-icon">✓</div><span class="eyebrow">ДЕМОНСТРАЦИЯ ЗАВЕРШЕНА</span><h2 id="successTitle">Заказ оформлен!</h2><p>Заказ создан только для демонстрации. Реальная услуга не заказана, деньги не списаны.</p>
+    <div class="success-order-number"><span>Номер заказа</span><strong id="successOrderNumber"></strong></div>
+    <div class="success-order-total"><span>Итоговая сумма</span><strong id="successOrderTotal"></strong></div>
+    <div class="success-buttons"><button class="primary-button full-button" id="viewReceiptButton" type="button">Посмотреть чек</button><button class="secondary-button full-button" id="successCloseButton" type="button">Вернуться на главную</button></div>
+  </div></div>
+
+  <div class="modal" id="receiptModal"><div class="modal-card receipt-card">
+    <button class="close-button modal-close" data-close="receiptModal" type="button">×</button><div class="receipt-content" id="receiptContent"></div>
+    <div class="receipt-actions"><button class="primary-button" id="printReceiptButton" type="button">Распечатать чек</button><button class="secondary-button" data-close="receiptModal" type="button">Закрыть</button></div>
+  </div></div>
+
+  <div class="modal" id="reviewModal"><div class="modal-card review-modal-card">
+    <button class="close-button modal-close" data-close="reviewModal" type="button">×</button><span class="eyebrow">ВАШЕ МНЕНИЕ</span><h2 id="reviewTitle">Оставить отзыв</h2><p>Отзыв сохранится только в этом браузере и будет демонстрационным.</p>
+    <form id="reviewForm"><div class="form-group"><label>Ваша оценка</label><div class="rating-picker" id="ratingPicker"><button type="button" data-rating="1">★</button><button type="button" data-rating="2">★</button><button type="button" data-rating="3">★</button><button type="button" data-rating="4">★</button><button type="button" data-rating="5">★</button></div></div><div class="form-group"><label for="reviewText">Текст отзыва</label><textarea id="reviewText" rows="4" maxlength="500" required></textarea></div><div class="form-error" id="reviewError"></div><button class="primary-button full-button" type="submit">Сохранить отзыв</button></form>
+  </div></div>
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+</body>
+</html>
