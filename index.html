@@ -166,7 +166,7 @@
 
         <div class="services-grid" id="servicesGrid">
 
-          <article class="service-card">
+          <article class="service-card" data-service-details tabindex="0" role="button" aria-label="Подробнее об услуге">
             <div class="service-image">
               <img src="https://images.unsplash.com/photo-1581578731548-c64695cc6952?auto=format&fit=crop&w=800&q=80" alt="Обычная уборка">
               <span class="service-tag">Популярное</span>
@@ -178,13 +178,13 @@
               </div>
               <p>Уборка основных поверхностей, пыль, полы и порядок в комнатах.</p>
               <div class="service-bottom">
-                <div class="service-price">от 2 490 ₽</div>
+                <div class="service-price">от 3 490 ₽</div>
                 <button class="add-service-button" data-service="regular" type="button">Выбрать +</button>
               </div>
             </div>
           </article>
 
-          <article class="service-card">
+          <article class="service-card" data-service-details tabindex="0" role="button" aria-label="Подробнее об услуге">
             <div class="service-image">
               <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=800&q=80" alt="Генеральная уборка">
             </div>
@@ -195,13 +195,13 @@
               </div>
               <p>Более глубокая очистка помещений, труднодоступных мест и поверхностей.</p>
               <div class="service-bottom">
-                <div class="service-price">от 4 490 ₽</div>
+                <div class="service-price">от 6 290 ₽</div>
                 <button class="add-service-button" data-service="general" type="button">Выбрать +</button>
               </div>
             </div>
           </article>
 
-          <article class="service-card">
+          <article class="service-card" data-service-details tabindex="0" role="button" aria-label="Подробнее об услуге">
             <div class="service-image">
               <img src="https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=800&q=80" alt="Уборка после ремонта">
             </div>
@@ -212,13 +212,13 @@
               </div>
               <p>Удаление строительной пыли и загрязнений после ремонтных работ.</p>
               <div class="service-bottom">
-                <div class="service-price">от 6 990 ₽</div>
+                <div class="service-price">от 9 790 ₽</div>
                 <button class="add-service-button" data-service="renovation" type="button">Выбрать +</button>
               </div>
             </div>
           </article>
 
-          <article class="service-card">
+          <article class="service-card" data-service-details tabindex="0" role="button" aria-label="Подробнее об услуге">
             <div class="service-image">
               <img src="https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?auto=format&fit=crop&w=800&q=80" alt="Поддерживающая уборка">
             </div>
@@ -229,13 +229,13 @@
               </div>
               <p>Лёгкая регулярная уборка для поддержания чистоты и уюта.</p>
               <div class="service-bottom">
-                <div class="service-price">от 1 990 ₽</div>
+                <div class="service-price">от 2 790 ₽</div>
                 <button class="add-service-button" data-service="maintenance" type="button">Выбрать +</button>
               </div>
             </div>
           </article>
 
-          <article class="service-card">
+          <article class="service-card" data-service-details tabindex="0" role="button" aria-label="Подробнее об услуге">
             <div class="service-image">
               <img src="https://images.unsplash.com/photo-1600607687644-c7171b42498f?auto=format&fit=crop&w=800&q=80" alt="Срочная уборка">
               <span class="service-tag service-tag-blue">Быстро</span>
@@ -247,13 +247,13 @@
               </div>
               <p>Демонстрационный вариант заказа уборки в ближайший доступный слот.</p>
               <div class="service-bottom">
-                <div class="service-price">от 3 490 ₽</div>
+                <div class="service-price">от 4 890 ₽</div>
                 <button class="add-service-button" data-service="urgent" type="button">Выбрать +</button>
               </div>
             </div>
           </article>
 
-          <article class="service-card">
+          <article class="service-card" data-service-details tabindex="0" role="button" aria-label="Подробнее об услуге">
             <div class="service-image">
               <img src="https://images.unsplash.com/photo-1600210491369-e753d80a41f3?auto=format&fit=crop&w=800&q=80" alt="Уборка перед сдачей квартиры">
             </div>
@@ -264,7 +264,7 @@
               </div>
               <p>Подготовка квартиры к передаче новым жильцам или арендаторам.</p>
               <div class="service-bottom">
-                <div class="service-price">от 3 990 ₽</div>
+                <div class="service-price">от 5 590 ₽</div>
                 <button class="add-service-button" data-service="rental" type="button">Выбрать +</button>
               </div>
             </div>
@@ -641,11 +641,30 @@
     </div>
   </aside>
 
+
+  <!-- Подробное описание выбранной уборки -->
+  <div class="modal" id="serviceDetailsModal" role="dialog" aria-modal="true" aria-labelledby="serviceDetailsTitle">
+    <div class="modal-card service-details-card">
+      <button class="close-button modal-close" data-close="serviceDetailsModal" type="button" aria-label="Закрыть">×</button>
+      <div class="service-details-image" id="serviceDetailsImage"></div>
+      <div class="service-details-content">
+        <span class="eyebrow">ПОДРОБНО ОБ УСЛУГЕ</span>
+        <h2 id="serviceDetailsTitle"></h2>
+        <p class="service-details-intro" id="serviceDetailsIntro"></p>
+        <div class="service-details-meta" id="serviceDetailsMeta"></div>
+        <h3>Что входит в уборку</h3>
+        <ul class="service-details-list" id="serviceDetailsList"></ul>
+        <div class="service-details-note" id="serviceDetailsNote"></div>
+        <button class="primary-button full-button" id="serviceDetailsAdd" type="button">Добавить уборку в корзину →</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Авторизация -->
   <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle">
     <div class="modal-card auth-card">
 
-      <button class="close-button modal-close" data-close="auth" type="button" aria-label="Закрыть">×</button>
+      <button class="close-button modal-close" data-close="authModal" type="button" aria-label="Закрыть">×</button>
 
       <div class="modal-heading">
         <div class="modal-logo">✦</div>
@@ -721,7 +740,7 @@
   <div class="modal" id="profileModal" role="dialog" aria-modal="true" aria-labelledby="profileTitle">
     <div class="modal-card profile-card">
 
-      <button class="close-button modal-close" data-close="profile" type="button" aria-label="Закрыть">×</button>
+      <button class="close-button modal-close" data-close="profileModal" type="button" aria-label="Закрыть">×</button>
 
       <div class="profile-heading">
         <div class="profile-avatar" id="profileAvatar">U</div>
@@ -753,7 +772,7 @@
   <div class="modal" id="checkoutModal" role="dialog" aria-modal="true" aria-labelledby="checkoutTitle">
     <div class="modal-card checkout-card">
 
-      <button class="close-button modal-close" data-close="checkout" type="button" aria-label="Закрыть">×</button>
+      <button class="close-button modal-close" data-close="checkoutModal" type="button" aria-label="Закрыть">×</button>
 
       <div class="modal-heading checkout-heading">
         <span class="eyebrow">ПОСЛЕДНИЕ ШАГИ</span>
@@ -885,7 +904,7 @@
   <!-- Успешный заказ -->
   <div class="modal" id="successModal" role="dialog" aria-modal="true" aria-labelledby="successTitle">
     <div class="modal-card success-card">
-      <button class="close-button modal-close" data-close="success" type="button" aria-label="Закрыть">×</button>
+      <button class="close-button modal-close" data-close="successModal" type="button" aria-label="Закрыть">×</button>
 
       <div class="success-icon">✓</div>
       <span class="eyebrow">ДЕМОНСТРАЦИЯ ЗАВЕРШЕНА</span>
@@ -916,7 +935,7 @@
   <!-- Электронный чек -->
   <div class="modal" id="receiptModal" role="dialog" aria-modal="true" aria-labelledby="receiptTitle">
     <div class="modal-card receipt-card">
-      <button class="close-button modal-close" data-close="receipt" type="button" aria-label="Закрыть">×</button>
+      <button class="close-button modal-close" data-close="receiptModal" type="button" aria-label="Закрыть">×</button>
 
       <div class="receipt-content" id="receiptContent">
         <!-- Чек формируется через script.js -->
@@ -924,7 +943,7 @@
 
       <div class="receipt-actions">
         <button class="primary-button" id="printReceiptButton" type="button">Распечатать чек</button>
-        <button class="secondary-button" data-close="receipt" type="button">Закрыть</button>
+        <button class="secondary-button" data-close="receiptModal" type="button">Закрыть</button>
       </div>
     </div>
   </div>
@@ -932,7 +951,7 @@
   <!-- Отзыв -->
   <div class="modal" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
     <div class="modal-card review-modal-card">
-      <button class="close-button modal-close" data-close="review" type="button" aria-label="Закрыть">×</button>
+      <button class="close-button modal-close" data-close="reviewModal" type="button" aria-label="Закрыть">×</button>
 
       <span class="eyebrow">ВАШЕ МНЕНИЕ</span>
       <h2 id="reviewTitle">Оставить отзыв</h2>

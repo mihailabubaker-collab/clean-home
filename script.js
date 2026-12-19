@@ -24,47 +24,121 @@ const money = new Intl.NumberFormat("ru-RU", {
 });
 
 const services = {
-  regular: { id: "regular", name: "Обычная уборка", price: 2490, perMeter: 45, time: "2–3 часа", description: "Базовая уборка квартиры." },
-  general: { id: "general", name: "Генеральная уборка", price: 4490, perMeter: 75, time: "4–6 часов", description: "Глубокая очистка помещений." },
-  renovation: { id: "renovation", name: "Уборка после ремонта", price: 6990, perMeter: 110, time: "5–8 часов", description: "Очистка после ремонтных работ." },
-  maintenance: { id: "maintenance", name: "Поддерживающая уборка", price: 1990, perMeter: 35, time: "1–2 часа", description: "Лёгкая регулярная уборка." },
-  urgent: { id: "urgent", name: "Срочная уборка", price: 3490, perMeter: 65, time: "2–4 часа", description: "Демонстрационная срочная уборка." },
-  rental: { id: "rental", name: "Уборка перед сдачей квартиры", price: 3990, perMeter: 60, time: "3–5 часов", description: "Подготовка квартиры к передаче." }
+  regular: { id: "regular", name: "Обычная уборка", price: 3490, perMeter: 65, time: "2–3 часа", description: "Базовая уборка квартиры." },
+  general: { id: "general", name: "Генеральная уборка", price: 6290, perMeter: 105, time: "4–6 часов", description: "Глубокая очистка помещений." },
+  renovation: { id: "renovation", name: "Уборка после ремонта", price: 9790, perMeter: 155, time: "5–8 часов", description: "Очистка после ремонтных работ." },
+  maintenance: { id: "maintenance", name: "Поддерживающая уборка", price: 2790, perMeter: 50, time: "1–2 часа", description: "Лёгкая регулярная уборка." },
+  urgent: { id: "urgent", name: "Срочная уборка", price: 4890, perMeter: 90, time: "2–4 часа", description: "Демонстрационная срочная уборка." },
+  rental: { id: "rental", name: "Уборка перед сдачей квартиры", price: 5590, perMeter: 85, time: "3–5 часов", description: "Подготовка квартиры к передаче." }
+};
+
+const serviceDetails = {
+  regular: {
+    intro: "Подходит для регулярного поддержания чистоты, когда в квартире в целом порядок и не требуется глубокая очистка сложных загрязнений.",
+    tasks: [
+      "Удаление пыли с доступных горизонтальных поверхностей, мебели и подоконников.",
+      "Пылесос и влажная уборка доступных участков пола.",
+      "Протирка дверных ручек, выключателей и других часто используемых поверхностей.",
+      "Уборка кухни: протирка рабочих поверхностей, фасадов снаружи и раковины.",
+      "Уборка ванной комнаты и туалета: очистка раковины, сантехники и зеркал.",
+      "Приведение комнат в аккуратный вид и сбор небольшого бытового мусора."
+    ],
+    note: "Подойдёт для квартиры, в которой регулярно убираются. Мытьё окон, очистка духовки и холодильника внутри, а также удаление сложных застарелых загрязнений оформляются отдельно."
+  },
+  general: {
+    intro: "Глубокая уборка для случаев, когда давно не проводилась полноценная очистка или хочется тщательно привести в порядок все основные зоны квартиры.",
+    tasks: [
+      "Всё основное, что входит в обычную уборку.",
+      "Более тщательная очистка доступных поверхностей, мебели и внешних фасадов.",
+      "Удаление пыли и загрязнений в углах, вдоль плинтусов и в других доступных труднодоступных местах.",
+      "Детальная уборка кухни: рабочие поверхности, фартук и внешние поверхности бытовой техники.",
+      "Тщательная очистка ванной комнаты и туалета, включая доступные участки плитки и сантехники.",
+      "Пылесос и влажная уборка пола по всей доступной площади."
+    ],
+    note: "Генеральная уборка не включает автоматически внутреннюю очистку духовки, холодильника, шкафов и мытьё окон. Эти работы можно добавить отдельно в дополнительных услугах."
+  },
+  renovation: {
+    intro: "Специальный вариант для квартиры после ремонта. Основная задача — убрать строительную пыль и следы ремонтных работ с доступных поверхностей.",
+    tasks: [
+      "Сбор и удаление строительной пыли с доступных поверхностей.",
+      "Очистка подоконников, дверей, плинтусов и внешних поверхностей мебели.",
+      "Удаление лёгких следов строительных загрязнений с подходящих для обработки поверхностей.",
+      "Тщательная очистка пола с учётом типа покрытия.",
+      "Очистка санузла, кухни и других помещений от осевшей пыли.",
+      "Финальная проверка доступных зон и приведение помещения в аккуратный вид."
+    ],
+    note: "Сложные следы краски, цемента, клея, затирки, монтажная пена и вывоз строительного мусора не входят автоматически в базовое описание и требуют отдельного согласования."
+  },
+  maintenance: {
+    intro: "Лёгкая уборка для поддержания уже существующей чистоты. Удобный вариант, если в квартире регулярно наводят порядок и нужно освежить основные помещения.",
+    tasks: [
+      "Лёгкое удаление пыли с доступных поверхностей.",
+      "Пылесос или влажная уборка пола по необходимости.",
+      "Протирка кухонных рабочих поверхностей и раковины.",
+      "Быстрая уборка ванной комнаты и туалета.",
+      "Протирка зеркал и часто используемых поверхностей.",
+      "Аккуратное завершение уборки в основных комнатах."
+    ],
+    note: "Это поддерживающий формат, а не глубокая очистка. Для застарелых загрязнений, сильного налёта и уборки после ремонта лучше выбрать соответствующую отдельную услугу."
+  },
+  urgent: {
+    intro: "Вариант для ситуации, когда чистота нужна в ближайшее время: например, перед приходом гостей или неожиданной встречей.",
+    tasks: [
+      "Приоритетная уборка наиболее важных для вас помещений.",
+      "Удаление заметной пыли с доступных поверхностей.",
+      "Быстрая уборка кухни и санузла.",
+      "Пылесос и влажная уборка доступных участков пола.",
+      "Приведение основных комнат в аккуратный вид."
+    ],
+    note: "В учебной версии сайта срочность демонстрируется интерфейсом. Реальный исполнитель и фактическое время прибытия не назначаются."
+  },
+  rental: {
+    intro: "Уборка для подготовки квартиры к передаче арендатору, новым жильцам или владельцу. Помогает привести помещение в опрятное состояние после проживания.",
+    tasks: [
+      "Удаление пыли с доступных поверхностей, подоконников и мебели.",
+      "Очистка кухни, рабочих поверхностей, раковины и внешних фасадов.",
+      "Уборка ванной комнаты и туалета, очистка сантехники и зеркал.",
+      "Пылесос и влажная уборка полов во всех доступных помещениях.",
+      "Протирка дверей, ручек, выключателей и плинтусов.",
+      "Финальное приведение комнат в аккуратный вид."
+    ],
+    note: "Внутренняя очистка шкафов, холодильника и духовки, мытьё окон и удаление сложных загрязнений можно добавить отдельно. Вещи и личные предметы желательно заранее убрать."
+  }
 };
 
 const extras = [
-  { id:"k1",name:"Очистка плиты",category:"kitchen",price:590,time:"30 мин",icon:"♨",desc:"Очистка внешних поверхностей плиты от жира.",chem:"Средство для кухни" },
-  { id:"k2",name:"Очистка духовки",category:"kitchen",price:990,time:"45 мин",icon:"▣",desc:"Удаление загрязнений внутри духовки.",chem:"Обезжириватель" },
-  { id:"k3",name:"Очистка вытяжки",category:"kitchen",price:690,time:"35 мин",icon:"≋",desc:"Очистка корпуса и доступных фильтров.",chem:"Средство от жира" },
-  { id:"k4",name:"Микроволновая печь",category:"kitchen",price:390,time:"15 мин",icon:"▤",desc:"Очистка камеры и внешней поверхности.",chem:"Нейтральное средство" },
-  { id:"k5",name:"Холодильник внутри",category:"kitchen",price:790,time:"35 мин",icon:"▯",desc:"Очистка полок и внутренних поверхностей.",chem:"Пищевая безопасная химия" },
-  { id:"k6",name:"Кухонный фартук",category:"kitchen",price:490,time:"20 мин",icon:"▤",desc:"Удаление следов жира и брызг.",chem:"Обезжириватель" },
+  { id:"k1",name:"Очистка плиты",category:"kitchen",price:710,time:"30 мин",icon:"♨",desc:"Очистка внешних поверхностей плиты от жира.",chem:"Средство для кухни" },
+  { id:"k2",name:"Очистка духовки",category:"kitchen",price:1190,time:"45 мин",icon:"▣",desc:"Удаление загрязнений внутри духовки.",chem:"Обезжириватель" },
+  { id:"k3",name:"Очистка вытяжки",category:"kitchen",price:830,time:"35 мин",icon:"≋",desc:"Очистка корпуса и доступных фильтров.",chem:"Средство от жира" },
+  { id:"k4",name:"Микроволновая печь",category:"kitchen",price:470,time:"15 мин",icon:"▤",desc:"Очистка камеры и внешней поверхности.",chem:"Нейтральное средство" },
+  { id:"k5",name:"Холодильник внутри",category:"kitchen",price:950,time:"35 мин",icon:"▯",desc:"Очистка полок и внутренних поверхностей.",chem:"Пищевая безопасная химия" },
+  { id:"k6",name:"Кухонный фартук",category:"kitchen",price:590,time:"20 мин",icon:"▤",desc:"Удаление следов жира и брызг.",chem:"Обезжириватель" },
 
-  { id:"b1",name:"Глубокая очистка ванны",category:"bathroom",price:790,time:"35 мин",icon:"▱",desc:"Очистка ванны и доступных поверхностей.",chem:"Средство для сантехники" },
-  { id:"b2",name:"Душевая кабина",category:"bathroom",price:890,time:"40 мин",icon:"♢",desc:"Очистка стекла, поддона и смесителей.",chem:"Средство от налёта" },
-  { id:"b3",name:"Удаление известкового налёта",category:"bathroom",price:590,time:"25 мин",icon:"✧",desc:"Обработка доступных участков с налётом.",chem:"Средство от известкового налёта" },
-  { id:"b4",name:"Чистка швов плитки",category:"bathroom",price:990,time:"50 мин",icon:"▦",desc:"Детальная обработка межплиточных швов.",chem:"Специальный очиститель" },
-  { id:"b5",name:"Дезинфекция санузла",category:"bathroom",price:690,time:"25 мин",icon:"✚",desc:"Обработка контактных поверхностей.",chem:"Дезинфицирующее средство" },
-  { id:"b6",name:"Полировка смесителей",category:"bathroom",price:390,time:"15 мин",icon:"◈",desc:"Удаление разводов и полировка металла.",chem:"Средство для металла" },
+  { id:"b1",name:"Глубокая очистка ванны",category:"bathroom",price:950,time:"35 мин",icon:"▱",desc:"Очистка ванны и доступных поверхностей.",chem:"Средство для сантехники" },
+  { id:"b2",name:"Душевая кабина",category:"bathroom",price:1070,time:"40 мин",icon:"♢",desc:"Очистка стекла, поддона и смесителей.",chem:"Средство от налёта" },
+  { id:"b3",name:"Удаление известкового налёта",category:"bathroom",price:710,time:"25 мин",icon:"✧",desc:"Обработка доступных участков с налётом.",chem:"Средство от известкового налёта" },
+  { id:"b4",name:"Чистка швов плитки",category:"bathroom",price:1190,time:"50 мин",icon:"▦",desc:"Детальная обработка межплиточных швов.",chem:"Специальный очиститель" },
+  { id:"b5",name:"Дезинфекция санузла",category:"bathroom",price:830,time:"25 мин",icon:"✚",desc:"Обработка контактных поверхностей.",chem:"Дезинфицирующее средство" },
+  { id:"b6",name:"Полировка смесителей",category:"bathroom",price:470,time:"15 мин",icon:"◈",desc:"Удаление разводов и полировка металла.",chem:"Средство для металла" },
 
-  { id:"r1",name:"Мытьё окон",category:"windows",price:990,time:"45 мин",icon:"▢",desc:"Мытьё доступных окон изнутри.",chem:"Средство для стёкол" },
-  { id:"r2",name:"Мытьё зеркал",category:"rooms",price:290,time:"15 мин",icon:"◇",desc:"Очистка зеркал без разводов.",chem:"Средство для стёкол" },
-  { id:"r3",name:"Протирка дверей",category:"rooms",price:390,time:"20 мин",icon:"▯",desc:"Очистка дверных полотен и ручек.",chem:"Универсальное средство" },
-  { id:"r4",name:"Удаление пыли с мебели",category:"rooms",price:490,time:"25 мин",icon:"▤",desc:"Протирка открытых поверхностей мебели.",chem:"Средство для мебели" },
-  { id:"r5",name:"Уборка внутри шкафов",category:"rooms",price:790,time:"35 мин",icon:"▥",desc:"Очистка пустых доступных полок.",chem:"Нейтральное средство" },
-  { id:"r6",name:"Чистка плинтусов",category:"rooms",price:490,time:"25 мин",icon:"▰",desc:"Удаление пыли и загрязнений с плинтусов.",chem:"Универсальное средство" },
+  { id:"r1",name:"Мытьё окон",category:"windows",price:1190,time:"45 мин",icon:"▢",desc:"Мытьё доступных окон изнутри.",chem:"Средство для стёкол" },
+  { id:"r2",name:"Мытьё зеркал",category:"rooms",price:350,time:"15 мин",icon:"◇",desc:"Очистка зеркал без разводов.",chem:"Средство для стёкол" },
+  { id:"r3",name:"Протирка дверей",category:"rooms",price:470,time:"20 мин",icon:"▯",desc:"Очистка дверных полотен и ручек.",chem:"Универсальное средство" },
+  { id:"r4",name:"Удаление пыли с мебели",category:"rooms",price:590,time:"25 мин",icon:"▤",desc:"Протирка открытых поверхностей мебели.",chem:"Средство для мебели" },
+  { id:"r5",name:"Уборка внутри шкафов",category:"rooms",price:950,time:"35 мин",icon:"▥",desc:"Очистка пустых доступных полок.",chem:"Нейтральное средство" },
+  { id:"r6",name:"Чистка плинтусов",category:"rooms",price:590,time:"25 мин",icon:"▰",desc:"Удаление пыли и загрязнений с плинтусов.",chem:"Универсальное средство" },
 
-  { id:"w1",name:"Балкон и лоджия",category:"windows",price:1190,time:"50 мин",icon:"⌂",desc:"Уборка доступных поверхностей балкона.",chem:"Универсальное средство" },
-  { id:"w2",name:"Мытьё подоконников",category:"windows",price:390,time:"20 мин",icon:"▱",desc:"Очистка подоконников и рам.",chem:"Средство для поверхностей" },
-  { id:"w3",name:"Мытьё окон снаружи",category:"windows",price:1490,time:"60 мин",icon:"▣",desc:"Демонстрационная услуга для доступных безопасных поверхностей.",chem:"Средство для стёкол" },
-  { id:"w4",name:"Москитные сетки",category:"windows",price:490,time:"20 мин",icon:"▦",desc:"Очистка съёмных сеток.",chem:"Мягкое моющее средство" },
+  { id:"w1",name:"Балкон и лоджия",category:"windows",price:1430,time:"50 мин",icon:"⌂",desc:"Уборка доступных поверхностей балкона.",chem:"Универсальное средство" },
+  { id:"w2",name:"Мытьё подоконников",category:"windows",price:470,time:"20 мин",icon:"▱",desc:"Очистка подоконников и рам.",chem:"Средство для поверхностей" },
+  { id:"w3",name:"Мытьё окон снаружи",category:"windows",price:1790,time:"60 мин",icon:"▣",desc:"Демонстрационная услуга для доступных безопасных поверхностей.",chem:"Средство для стёкол" },
+  { id:"w4",name:"Москитные сетки",category:"windows",price:590,time:"20 мин",icon:"▦",desc:"Очистка съёмных сеток.",chem:"Мягкое моющее средство" },
 
-  { id:"o1",name:"Глажка белья",category:"other",price:790,time:"40 мин",icon:"♨",desc:"Глажка небольшого набора вещей.",chem:"Без химии" },
-  { id:"o2",name:"Смена постельного белья",category:"other",price:390,time:"15 мин",icon:"▱",desc:"Смена комплекта постельного белья.",chem:"Без химии" },
-  { id:"o3",name:"Пылесос мягкой мебели",category:"other",price:690,time:"30 мин",icon:"◉",desc:"Сухая очистка доступных поверхностей.",chem:"Без химии" },
-  { id:"o4",name:"Уход за комнатными растениями",category:"other",price:290,time:"15 мин",icon:"♧",desc:"Полив по инструкции владельца и протирка листьев.",chem:"Без химии" },
-  { id:"o5",name:"Вынос бытового мусора",category:"other",price:290,time:"10 мин",icon:"♲",desc:"Сбор и вынос небольшого пакета мусора.",chem:"Без химии" },
-  { id:"o6",name:"Чистка светильников",category:"other",price:590,time:"25 мин",icon:"☼",desc:"Очистка доступных выключенных светильников.",chem:"Мягкое средство" }
+  { id:"o1",name:"Глажка белья",category:"other",price:950,time:"40 мин",icon:"♨",desc:"Глажка небольшого набора вещей.",chem:"Без химии" },
+  { id:"o2",name:"Смена постельного белья",category:"other",price:470,time:"15 мин",icon:"▱",desc:"Смена комплекта постельного белья.",chem:"Без химии" },
+  { id:"o3",name:"Пылесос мягкой мебели",category:"other",price:830,time:"30 мин",icon:"◉",desc:"Сухая очистка доступных поверхностей.",chem:"Без химии" },
+  { id:"o4",name:"Уход за комнатными растениями",category:"other",price:350,time:"15 мин",icon:"♧",desc:"Полив по инструкции владельца и протирка листьев.",chem:"Без химии" },
+  { id:"o5",name:"Вынос бытового мусора",category:"other",price:350,time:"10 мин",icon:"♲",desc:"Сбор и вынос небольшого пакета мусора.",chem:"Без химии" },
+  { id:"o6",name:"Чистка светильников",category:"other",price:710,time:"25 мин",icon:"☼",desc:"Очистка доступных выключенных светильников.",chem:"Мягкое средство" }
 ];
 
 let cart = read(STORAGE.cart, []);
@@ -816,13 +890,49 @@ function setMinimumDate() {
   if (!input.value || input.value < localDate) input.value = localDate;
 }
 
+function openServiceDetails(id) {
+  const service = services[id];
+  const details = serviceDetails[id];
+  if (!service || !details) return;
+
+  const card = document.querySelector(`[data-service-details] [data-service="${id}"]`)?.closest(".service-card");
+  const image = card?.querySelector(".service-image img");
+  const imageBox = document.getElementById("serviceDetailsImage");
+  imageBox.innerHTML = image
+    ? `<img src="${escapeHTML(image.src)}" alt="${escapeHTML(service.name)}">`
+    : "";
+
+  document.getElementById("serviceDetailsTitle").textContent = service.name;
+  document.getElementById("serviceDetailsIntro").textContent = details.intro;
+  document.getElementById("serviceDetailsMeta").innerHTML =
+    `<span>◷ ${escapeHTML(service.time)}</span><span>От ${formatPrice(service.price)}</span>`;
+  document.getElementById("serviceDetailsList").innerHTML =
+    details.tasks.map(task => `<li>${escapeHTML(task)}</li>`).join("");
+  document.getElementById("serviceDetailsNote").textContent = details.note;
+
+  const addButton = document.getElementById("serviceDetailsAdd");
+  addButton.dataset.service = id;
+  openModal("serviceDetailsModal");
+}
+
 /* ---------------------- События ---------------------- */
 
 document.addEventListener("click", event => {
   const target = event.target;
 
   const addMain = target.closest("[data-service]");
-  if (addMain) return addToCart(addMain.dataset.service, "main");
+  if (addMain) {
+    addToCart(addMain.dataset.service, "main");
+    if (addMain.id === "serviceDetailsAdd") closeModal("serviceDetailsModal");
+    return;
+  }
+
+  const serviceCard = target.closest("[data-service-details]");
+  if (serviceCard) {
+    const serviceButton = serviceCard.querySelector("[data-service]");
+    if (serviceButton) openServiceDetails(serviceButton.dataset.service);
+    return;
+  }
 
   const addExtra = target.closest("[data-extra-add]");
   if (addExtra) return addToCart(addExtra.dataset.extraAdd, "extra");
@@ -870,6 +980,13 @@ document.addEventListener("click", event => {
   }
 });
 
+document.addEventListener("keydown", event => {
+  if ((event.key === "Enter" || event.key === " ") && event.target.matches("[data-service-details]")) {
+    event.preventDefault();
+    const serviceButton = event.target.querySelector("[data-service]");
+    if (serviceButton) openServiceDetails(serviceButton.dataset.service);
+  }
+});
 document.getElementById("themeToggle").addEventListener("click", cycleTheme);
 document.getElementById("openCartButton").addEventListener("click", () => {
   renderCart();

@@ -473,3 +473,25 @@ h1 { margin: 23px 0 17px; font-size: clamp(42px,5.5vw,69px); line-height: 1.09; 
   #receiptContent { position: absolute; inset: 0; width: 100%; padding: 25px; color: #111; background: #fff; }
   .receipt-actions,.close-button { display: none !important; }
 }
+
+
+/* Подробная карточка услуги */
+.service-card[data-service-details] { cursor: pointer; }
+.service-card[data-service-details]:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+.service-details-card { width: min(760px, 100%); padding: 0; }
+.service-details-image { height: 245px; overflow: hidden; background: var(--surface-2); border-radius: 22px 22px 0 0; }
+.service-details-image img { width: 100%; height: 100%; object-fit: cover; }
+.service-details-content { padding: 28px 32px 32px; }
+.service-details-content h2 { margin: 8px 42px 10px 0; font-size: clamp(24px, 4vw, 32px); line-height: 1.2; }
+.service-details-intro { color: var(--muted); line-height: 1.75; }
+.service-details-meta { display: flex; flex-wrap: wrap; gap: 10px; margin: 18px 0 24px; }
+.service-details-meta span { padding: 8px 12px; color: var(--accent); background: var(--accent-soft); border-radius: 9px; font-size: 12px; font-weight: 700; }
+.service-details-content h3 { margin: 0 0 12px; font-size: 17px; }
+.service-details-list { display: grid; gap: 10px; padding-left: 21px; margin: 0 0 22px; color: var(--text); }
+.service-details-list li { padding-left: 4px; line-height: 1.6; }
+.service-details-list li::marker { color: var(--accent); }
+.service-details-note { padding: 14px 16px; margin-bottom: 22px; color: var(--muted); background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; font-size: 12px; line-height: 1.7; }
+@media (max-width: 600px) {
+  .service-details-image { height: 185px; }
+  .service-details-content { padding: 23px 20px 22px; }
+}
