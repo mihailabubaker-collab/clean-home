@@ -9,6 +9,20 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    (function () {
+      try {
+        var savedTheme = JSON.parse(localStorage.getItem("cleanhome_demo_theme") || '"dark"');
+        var appliedTheme = savedTheme;
+        if (savedTheme === "system") {
+          appliedTheme = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = appliedTheme;
+      } catch (error) {
+        document.documentElement.dataset.theme = "dark";
+      }
+    })();
+  </script>
   <link rel="stylesheet" href="./style.css">
   <script src="./script.js" defer></script>
 </head>
@@ -202,5 +216,259 @@
   <div class="modal" id="reviewModal"><div class="modal-card review-modal-card"><button class="close-button modal-close" data-close="reviewModal" type="button">×</button><span class="eyebrow">ВАШЕ МНЕНИЕ</span><h2 id="reviewTitle">Оставить отзыв</h2><p>Отзыв будет демонстрационным.</p><form id="reviewForm"><div class="form-group"><label>Ваша оценка</label><div class="rating-picker" id="ratingPicker"><button type="button" data-rating="1">★</button><button type="button" data-rating="2">★</button><button type="button" data-rating="3">★</button><button type="button" data-rating="4">★</button><button type="button" data-rating="5">★</button></div></div><div class="form-group"><label for="reviewText">Текст отзыва</label><textarea id="reviewText" rows="4" maxlength="500" required></textarea></div><div class="form-error" id="reviewError"></div><button class="primary-button full-button" type="submit">Сохранить отзыв</button></form></div></div>
 
   <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Условия использования демонстрационного проекта Clean Home.">
+  <title>Условия использования — Clean Home</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./style.css">
+</head>
+<body>
+  <header class="header">
+    <div class="container header-inner">
+      <a href="./index.html" class="logo">
+        <span class="logo-icon">✦</span>
+        <span>clean<span class="logo-accent">home</span></span>
+      </a>
+      <div class="header-actions">
+        <button class="icon-button theme-toggle" id="themeToggle" type="button" aria-label="Сменить тему" title="Тёмная тема">☾</button>
+        <a class="secondary-button" href="./index.html">На главную</a>
+      </div>
+    </div>
+  </header>
+
+  <div class="demo-notice">
+    <div class="container demo-notice-inner">
+      <span class="demo-notice-icon">ⓘ</span>
+      <span><strong>Учебный проект.</strong> Сайт не оказывает реальные услуги и не принимает настоящие платежи.</span>
+    </div>
+  </div>
+
+  <main class="info-page">
+    <div class="container">
+      <article class="info-card">
+        <div class="eyebrow">ПРАВИЛА ПРОЕКТА</div>
+        <h1>Условия использования</h1>
+
+        <div class="info-banner">
+          Clean Home — демонстрационный учебный проект, созданный исключительно
+          в образовательных целях. Использование сайта не означает заключения
+          договора на оказание услуг.
+        </div>
+
+        <h2>1. Общие положения</h2>
+        <p>
+          Настоящие условия описывают использование веб-сайта Clean Home.
+          Сайт представляет собой учебную демонстрацию интерфейса сервиса
+          по выбору услуг уборки квартир.
+        </p>
+        <p>
+          Clean Home не является действующей клининговой компанией,
+          не оказывает услуги уборки и не выступает посредником между
+          заказчиками и исполнителями.
+        </p>
+
+        <h2>2. Демонстрационный характер</h2>
+        <p>
+          Все размещённые на сайте услуги, описания, цены, скидки, отзывы,
+          сведения о специалистах, доступные даты и временные интервалы
+          являются условными и используются только для демонстрации
+          возможностей веб-приложения.
+        </p>
+        <p>
+          Изображения интерьеров используются в качестве визуального
+          оформления и не подтверждают наличие реальных объектов,
+          сотрудников или выполненных заказов.
+        </p>
+
+        <h2>3. Оформление заказов</h2>
+        <p>
+          Пользователь может выбрать одну основную услугу и добавить дополнительные услуги в корзину,
+          выбирать условную дату и время, вводить демонстрационный адрес
+          и создавать записи в истории заказов.
+        </p>
+        <p>
+          Все эти действия являются имитацией работы интерфейса. Они не
+          направляют заявку реальному исполнителю, не резервируют время
+          и не создают обязательств по оказанию услуг.
+        </p>
+
+        <h2>4. Стоимость и промокоды</h2>
+        <p>
+          Все цены указаны в российских рублях и являются демонстрационными.
+          Расчёт стоимости выполняется программой непосредственно в браузере.
+          Указанные суммы не являются коммерческим предложением.
+        </p>
+        <p>
+          Промокоды и скидки предназначены для демонстрации механизма
+          расчёта итоговой суммы и не имеют реальной денежной стоимости.
+        </p>
+
+        <h2>5. Регистрация и личный кабинет</h2>
+        <p>
+          Регистрация и авторизация реализованы исключительно для показа
+          пользовательского интерфейса. Данные аккаунта хранятся локально
+          в браузере и не передаются на сервер.
+        </p>
+        <p>
+          Не используйте настоящие пароли или конфиденциальную информацию.
+          Демонстрационный аккаунт не является полноценной защищённой
+          учётной записью.
+        </p>
+
+        <h2>6. Демонстрационная оплата</h2>
+        <p>
+          На сайте отсутствует подключение к банковским и платёжным системам.
+          Кнопка имитации оплаты лишь отображает успешное завершение
+          демонстрационного сценария.
+        </p>
+        <p>
+          Пользователю не нужно вводить номер банковской карты, срок её
+          действия, CVC/CVV-код или другие платёжные реквизиты.
+          Денежные средства не списываются.
+        </p>
+
+        <h2>7. Отзывы и оценки</h2>
+        <p>
+          Отзывы, опубликованные в демонстрационных блоках сайта, являются
+          вымышленными примерами. Пользовательские отзывы, добавленные
+          через интерфейс, сохраняются только локально и не публикуются
+          на внешних ресурсах.
+        </p>
+
+        <h2>8. Ограничения использования</h2>
+        <p>При использовании проекта пользователь соглашается:</p>
+        <ul>
+          <li>не воспринимать демонстрационные сведения как реальные предложения услуг;</li>
+          <li>не вводить настоящие платёжные реквизиты и конфиденциальные данные;</li>
+          <li>не использовать сайт для оформления реальных заказов;</li>
+          <li>не считать демонстрационные чеки подтверждением оплаты;</li>
+          <li>понимать, что локальные данные могут быть удалены при очистке браузера.</li>
+        </ul>
+
+        <h2>9. Ответственность и ограничения</h2>
+        <p>
+          Проект предоставляется для ознакомления и обучения. Его функциональность
+          не гарантирует сохранность пользовательских данных, доступность
+          демонстрационных функций или соответствие требованиям реального
+          коммерческого сервиса.
+        </p>
+        <p>
+          Разработчик учебного проекта не принимает реальные заказы,
+          не получает оплату и не несёт обязательств по выполнению
+          демонстрационных заказов.
+        </p>
+
+        <h2>10. Изменение условий</h2>
+        <p>
+          Условия могут изменяться по мере развития учебного проекта.
+          Обновлённая версия будет размещаться на этой странице.
+        </p>
+
+        <h2>11. Контактная информация</h2>
+        <p>
+          Проект создан в образовательных целях. На сайте не предусмотрена
+          служба поддержки действующей клининговой компании.
+        </p>
+
+        <a class="info-back" href="./index.html">← Вернуться на главную</a>
+      </article>
+    </div>
+  </main>
+
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-main">
+        <div class="footer-brand">
+          <a href="./index.html" class="logo footer-logo">
+            <span class="logo-icon">✦</span>
+            <span>clean<span class="logo-accent">home</span></span>
+          </a>
+          <p>Чистота начинается с заботы о доме.</p>
+          <span class="footer-demo-label">Учебный демонстрационный проект</span>
+        </div>
+
+        <div class="footer-column">
+          <strong>Навигация</strong>
+          <a href="./index.html#services">Услуги</a>
+          <a href="./index.html#additional">Дополнительные услуги</a>
+          <a href="./index.html#faq">Вопросы</a>
+        </div>
+
+        <div class="footer-column">
+          <strong>Информация</strong>
+          <a href="./about.html">О проекте</a>
+          <a href="./privacy.html">Политика конфиденциальности</a>
+          <a href="./terms.html">Условия использования</a>
+        </div>
+      </div>
+
+      <div class="footer-disclaimer">
+        <strong>Демонстрационный проект</strong>
+        <p>
+          Clean Home создан исключительно в образовательных целях.
+          Реальные услуги не оказываются. Все цены, отзывы и сведения условны.
+          Оформление заказов и оплата являются имитацией и не создают
+          реальных обязательств.
+        </p>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 Clean Home. Учебный проект.</span>
+        <span>Демонстрационная версия</span>
+      </div>
+    </div>
+  </footer>
+  <script>
+    (function () {
+      var key = "cleanhome_demo_theme";
+      var button = document.getElementById("themeToggle");
+
+      function readTheme() {
+        try {
+          return JSON.parse(localStorage.getItem(key) || '"dark"');
+        } catch (error) {
+          return "dark";
+        }
+      }
+
+      function applyTheme(theme) {
+        var applied = theme;
+        if (theme === "system") {
+          applied = window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+        }
+        document.documentElement.dataset.theme = applied;
+        document.documentElement.style.colorScheme = applied;
+        button.textContent = theme === "light" ? "☀" : theme === "system" ? "◐" : "☾";
+        button.setAttribute("aria-label", "Текущая тема: " +
+          (theme === "light" ? "светлая" : theme === "system" ? "системная" : "тёмная") +
+          ". Сменить тему");
+        button.title = theme === "light" ? "Светлая тема" :
+          theme === "system" ? "Системная тема" : "Тёмная тема";
+      }
+
+      applyTheme(readTheme());
+      button.addEventListener("click", function () {
+        var current = readTheme();
+        var next = current === "dark" ? "light" : current === "light" ? "system" : "dark";
+        localStorage.setItem(key, JSON.stringify(next));
+        applyTheme(next);
+      });
+      window.addEventListener("storage", function (event) {
+        if (event.key === key) applyTheme(event.newValue ? JSON.parse(event.newValue) : "dark");
+      });
+      window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", function () {
+        if (readTheme() === "system") applyTheme("system");
+      });
+    })();
+  </script>
 </body>
 </html>

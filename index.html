@@ -39,6 +39,11 @@
           ☾
         </button>
 
+        <button class="header-favorites" id="headerFavoritesButton" type="button" aria-label="Открыть избранное" title="Избранное">
+          <span aria-hidden="true">♡</span>
+          <span class="header-favorites-label">Избранное</span>
+        </button>
+
         <button class="header-account" id="accountButton" type="button">
           <span class="account-icon">♙</span>
           <span id="accountButtonText">Войти</span>
@@ -107,7 +112,7 @@
             </div>
             <div class="stat-divider"></div>
             <div class="hero-stat">
-              <strong>30</strong>
+              <strong>29</strong>
               <span>дополнительных услуг</span>
             </div>
             <div class="stat-divider"></div>
@@ -614,6 +619,11 @@
         <span>Промежуточная сумма</span>
         <strong id="cartSubtotal">0 ₽</strong>
       </div>
+      <div class="cart-subtotal-row" id="cartVisitFeeRow" hidden>
+        <span>Выезд специалиста</span>
+        <strong id="cartVisitFee">Бесплатно</strong>
+      </div>
+      <small id="cartVisitHint" class="visit-fee-hint"></small>
       <div class="cart-discount-row">
         <span>Скидка</span>
         <strong id="cartDiscount">0 ₽</strong>
@@ -762,7 +772,10 @@
       </div>
 
       <div class="profile-footer">
-        <button class="secondary-button" id="logoutButton" type="button">Выйти из аккаунта</button>
+        <div class="profile-footer-actions">
+          <button class="secondary-button danger-outline" id="deleteAccountButton" type="button">Удалить аккаунт</button>
+          <button class="secondary-button" id="logoutButton" type="button">Выйти из аккаунта</button>
+        </div>
       </div>
 
     </div>
@@ -845,15 +858,15 @@
           <div class="form-row three-columns">
             <div class="form-group">
               <label for="entrance">Подъезд</label>
-              <input id="entrance" type="text" maxlength="10" placeholder="1">
+              <input id="entrance" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" placeholder="1">
             </div>
             <div class="form-group">
               <label for="floor">Этаж</label>
-              <input id="floor" type="text" maxlength="10" placeholder="5">
+              <input id="floor" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" placeholder="5">
             </div>
             <div class="form-group">
               <label for="apartment">Квартира</label>
-              <input id="apartment" type="text" maxlength="10" placeholder="25" required>
+              <input id="apartment" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" maxlength="6" placeholder="25" required>
             </div>
           </div>
 

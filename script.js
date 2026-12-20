@@ -138,7 +138,9 @@ const extras = [
   { id:"o3",name:"Пылесос мягкой мебели",category:"other",price:830,time:"30 мин",icon:"◉",desc:"Сухая очистка доступных поверхностей.",chem:"Без химии" },
   { id:"o4",name:"Уход за комнатными растениями",category:"other",price:350,time:"15 мин",icon:"♧",desc:"Полив по инструкции владельца и протирка листьев.",chem:"Без химии" },
   { id:"o5",name:"Вынос бытового мусора",category:"other",price:350,time:"10 мин",icon:"♲",desc:"Сбор и вынос небольшого пакета мусора.",chem:"Без химии" },
-  { id:"o6",name:"Чистка светильников",category:"other",price:710,time:"25 мин",icon:"☼",desc:"Очистка доступных выключенных светильников.",chem:"Мягкое средство" }
+  { id:"o6",name:"Чистка светильников",category:"other",price:710,time:"25 мин",icon:"☼",desc:"Очистка доступных выключенных светильников.",chem:"Мягкое средство" },
+  { id:"o7",name:"Очистка радиаторов",category:"other",price:590,time:"20 мин",icon:"▤",desc:"Удаление пыли и доступных загрязнений с радиаторов отопления.",chem:"Мягкое средство" },
+  { id:"o8",name:"Уход за обувью",category:"other",price:470,time:"20 мин",icon:"♧",desc:"Бережная очистка внешней поверхности повседневной обуви.",chem:"Средство для ухода за материалами" }
 ];
 
 let cart = read(STORAGE.cart, []);
@@ -263,7 +265,13 @@ function setTheme(theme) {
   }
   save(STORAGE.theme, theme);
   const button = document.getElementById("themeToggle");
-  if (button) button.textContent = theme === "light" ? "☀" : theme === "system" ? "◐" : "☾";
+  if (button) {
+    button.textContent = theme === "light" ? "☀" : theme === "system" ? "◐" : "☾";
+    button.setAttribute("aria-label", `Текущая тема: ${theme === "light" ? "светлая" : theme === "system" ? "системная" : "тёмная"}. Сменить тему`);
+    button.setAttribute("title", theme === "light" ? "Светлая тема" : theme === "system" ? "Системная тема" : "Тёмная тема");
+  }
+  // Keep the selected theme shared by every page of the project.
+  document.documentElement.style.colorScheme = root.dataset.theme;
 }
 
 function cycleTheme() {
@@ -286,17 +294,37 @@ function addToCart(id, type = "extra") {
   if (!source) return;
 
   if (type === "main") {
+    const alreadySelected = cart.some(item => item.type === "main" && item.id === id);
+    if (alreadySelected) {
+      toast("Эта основная услуга уже выбрана.");
+      return;
+    }
     cart = cart.filter(item => item.type !== "main");
     cart.unshift({ id, type, quantity: 1, area: 50 });
   } else {
-    const existing = cart.find(item => item.id === id && item.type === "extra");
-    if (existing) existing.quantity = Math.min(20, existing.quantity + 1);
-    else cart.push({ id, type, quantity: 1 });
+    if (cart.some(item => item.id === id && item.type === "extra")) {
+      toast("Эта дополнительная услуга уже находится в корзине.", true);
+      return;
+    }
+    cart.push({ id, type, quantity: 1 });
   }
 
   persistAll();
   renderCart();
+  renderExtras();
+  syncServiceButtons();
   toast("Добавлено в корзину: " + source.name);
+}
+
+function syncServiceButtons() {
+  const selected = cart.find(item => item.type === "main")?.id || null;
+  document.querySelectorAll("[data-service]").forEach(button => {
+    const isSelected = button.dataset.service === selected;
+    button.textContent = isSelected ? "В корзине −" : "Выбрать +";
+    button.classList.toggle("in-cart", isSelected);
+    button.setAttribute("aria-pressed", isSelected ? "true" : "false");
+    button.setAttribute("aria-label", isSelected ? "Удалить основную услугу из корзины" : "Добавить основную услугу в корзину");
+  });
 }
 
 function itemDetails(item) {
@@ -314,16 +342,22 @@ function subtotal() {
   return cart.reduce((sum, item) => sum + itemPrice(item), 0);
 }
 
+function visitFee() {
+  // Выезд бесплатный при наличии основной уборки; только доп. услуги — 500 ₽.
+  return cart.length && !cart.some(item => item.type === "main") ? 500 : 0;
+}
+
 function discountAmount() {
   if (!appliedPromo) return 0;
-  const sum = subtotal();
+  const sum = subtotal() + visitFee();
+  if (appliedPromo.code === "ПРАКТИКА") return sum;
   if (appliedPromo.code === "CLEAN10") return Math.round(sum * .10);
   if (appliedPromo.code === "WELCOME500") return Math.min(500, sum);
   return 0;
 }
 
 function total() {
-  return Math.max(0, subtotal() - discountAmount());
+  return Math.max(0, subtotal() + visitFee() - discountAmount());
 }
 
 function changeQuantity(id, amount) {
@@ -373,9 +407,7 @@ function renderCart() {
             <small>${item.type === "main" ? "Основная уборка" : "Дополнительная услуга"}${item.type === "main" ? ` · ${item.area || 50} м²` : ""}</small>
             ${item.type === "extra" ? `
               <div class="cart-item-controls">
-                <button class="quantity-button" data-quantity="${escapeHTML(item.id)}" data-change="-1">−</button>
-                <strong>${quantity}</strong>
-                <button class="quantity-button" data-quantity="${escapeHTML(item.id)}" data-change="1">+</button>
+                <strong>1 шт.</strong>
                 <button class="remove-item" data-remove="${escapeHTML(item.id)}" data-type="extra">Удалить</button>
               </div>` : ""}
           </div>
@@ -388,9 +420,17 @@ function renderCart() {
   }
 
   document.getElementById("cartSubtotal").textContent = formatPrice(subtotal());
+  const feeRow = document.getElementById("cartVisitFeeRow");
+  if (feeRow) {
+    feeRow.hidden = !cart.length;
+    document.getElementById("cartVisitFee").textContent = visitFee() ? formatPrice(visitFee()) : "Бесплатно";
+    document.getElementById("cartVisitHint").textContent = visitFee() ? "Добавьте основную уборку — выезд специалиста станет бесплатным." : "При выборе основной уборки выезд бесплатный.";
+  }
   document.getElementById("cartDiscount").textContent = "−" + formatPrice(discountAmount());
   document.getElementById("cartTotal").textContent = formatPrice(total());
   document.getElementById("checkoutPreviewTotal").textContent = formatPrice(total());
+  syncServiceButtons();
+  renderExtras();
 }
 
 function applyPromo() {
@@ -403,7 +443,7 @@ function applyPromo() {
     return;
   }
 
-  if (!["CLEAN10", "WELCOME500"].includes(code)) {
+  if (!["ПРАКТИКА", "CLEAN10", "WELCOME500"].includes(code)) {
     appliedPromo = null;
     save(STORAGE.promo, null);
     message.textContent = "Промокод не найден.";
@@ -413,7 +453,7 @@ function applyPromo() {
 
   appliedPromo = { code };
   save(STORAGE.promo, appliedPromo);
-  message.textContent = code === "CLEAN10" ? "Скидка 10% применена." : "Скидка 500 ₽ применена.";
+  message.textContent = code === "ПРАКТИКА" ? "Скидка 100% применена. Заказ бесплатный!" : code === "CLEAN10" ? "Скидка 10% применена." : "Скидка 500 ₽ применена.";
   renderCart();
   toast("Промокод применён.");
 }
@@ -448,7 +488,7 @@ function renderExtras() {
         <p>${escapeHTML(item.desc)}<br><small>Средство: ${escapeHTML(item.chem)}</small></p>
         <div class="extra-meta">
           <div><strong>${formatPrice(item.price)}</strong><br><small>${escapeHTML(item.time)}</small></div>
-          <button class="extra-add" data-extra-add="${item.id}" type="button">Добавить +</button>
+          <button class="extra-add ${cart.some(entry => entry.type === "extra" && entry.id === item.id) ? "in-cart" : ""}" data-extra-add="${item.id}" type="button">${cart.some(entry => entry.type === "extra" && entry.id === item.id) ? "В корзине −" : "Добавить +"}</button>
         </div>
       </article>`;
   }).join("");
@@ -546,7 +586,26 @@ function continueAfterLogin() {
 
 function updateAccountButton() {
   const user = currentUser();
-  document.getElementById("accountButtonText").textContent = user ? user.login : "Войти";
+  document.getElementById("accountButtonText").textContent = user ? (user.displayName || user.login) : "Войти";
+  const profileLogin = document.getElementById("profileLogin");
+  if (profileLogin) profileLogin.textContent = user ? (user.displayName || "Личный кабинет") : "Пользователь";
+  const avatar = document.getElementById("profileAvatar");
+  if (avatar) avatar.textContent = user ? (user.displayName || user.login).trim().charAt(0).toUpperCase() : "U";
+}
+
+function deleteAccount() {
+  const user = currentUser();
+  if (!user) return;
+  if (!window.confirm("Удалить аккаунт и связанные с ним демонстрационные заказы? Это действие нельзя отменить.")) return;
+  const userId = user.id;
+  users = users.filter(item => item.id !== userId);
+  orders = orders.filter(item => item.userId !== userId);
+  favorites = [];
+  session = null;
+  persistAll();
+  updateAccountButton();
+  closeModal("profileModal");
+  toast("Демонстрационный аккаунт удалён.");
 }
 
 function logout() {
@@ -579,9 +638,18 @@ function renderProfileContent() {
       <article class="profile-order">
         <div class="profile-order-top">
           <div><strong>${escapeHTML(order.number)}</strong><br><small>${escapeHTML(order.date)} · ${escapeHTML(order.time)}</small></div>
-          <span class="order-status">Демо · завершён</span>
+          <span class="order-status ${order.status === "Выполнен" ? "completed" : "in-progress"}">${escapeHTML(order.status || "В пути")}</span>
         </div>
         <p style="font-size:11px;margin:10px 0 0;color:var(--muted)">${escapeHTML(order.items.map(item => item.name).join(", "))}</p>
+        <div class="order-progress">
+          <span class="progress-step done">Заказ создан</span>
+          <span class="progress-line ${order.status === "Выполнен" ? "done" : ""}"></span>
+          <span class="progress-step ${order.status === "Выполнен" ? "done" : "current"}">${order.status === "Выполнен" ? "Уборка выполнена" : "Специалист в пути"}</span>
+        </div>
+        <label class="complete-order-toggle">
+          <input type="checkbox" data-complete-order="${order.id}" ${order.status === "Выполнен" ? "checked" : ""}>
+          <span>Отметить заказ как выполненный</span>
+        </label>
         <div class="profile-order-top" style="margin-top:9px"><small>${escapeHTML(order.address)}</small><strong>${formatPrice(order.total)}</strong></div>
         <div class="profile-order-actions">
           <button class="small-action" data-repeat="${order.id}">Повторить</button>
@@ -598,9 +666,13 @@ function renderProfileContent() {
   } else {
     content.innerHTML = `
       <form id="profileSettingsForm">
-        <div class="form-group"><label for="profileDisplayName">Отображаемое имя</label>
-        <input id="profileDisplayName" maxlength="30" value="${escapeHTML(user.displayName || user.login)}"></div>
-        <div class="form-group"><label>Логин</label><input value="${escapeHTML(user.login)}" disabled></div>
+        <div class="form-group"><label for="profileDisplayName">Имя и фамилия</label>
+        <input id="profileDisplayName" maxlength="60" value="${escapeHTML(user.displayName || "")}" placeholder="Как к вам обращаться"></div>
+        <div class="form-group"><label for="profileAddress">Адрес</label><input id="profileAddress" maxlength="120" value="${escapeHTML(user.address || "")}" placeholder="Улица, дом"></div>
+        <div class="form-group"><label for="profileEntrance">Подъезд</label><input id="profileEntrance" inputmode="numeric" pattern="[0-9]*" maxlength="6" value="${escapeHTML(user.entrance || "")}"></div>
+        <div class="form-group"><label for="profileFloor">Этаж</label><input id="profileFloor" inputmode="numeric" pattern="[0-9]*" maxlength="6" value="${escapeHTML(user.floor || "")}"></div>
+        <div class="form-group"><label for="profileApartment">Квартира</label><input id="profileApartment" inputmode="numeric" pattern="[0-9]*" maxlength="6" value="${escapeHTML(user.apartment || "")}"></div>
+        <div class="form-group"><label>Логин аккаунта</label><input value="${escapeHTML(user.login)}" disabled></div>
         <button class="primary-button" type="submit">Сохранить профиль</button>
       </form>
       <p style="color:var(--muted);font-size:10px;margin-top:15px">Учебный профиль хранится только в браузере.</p>`;
@@ -612,11 +684,28 @@ function saveProfileSettings(event) {
   const user = currentUser();
   if (!user) return;
   const name = document.getElementById("profileDisplayName").value.trim();
-  if (!name) return toast("Введите отображаемое имя.", true);
-  user.displayName = name;
+  const entrance = document.getElementById("profileEntrance").value.trim();
+  const floor = document.getElementById("profileFloor").value.trim();
+  const apartment = document.getElementById("profileApartment").value.trim();
+  if ([entrance, floor, apartment].some(value => value && !/^\d+$/.test(value))) return toast("Подъезд, этаж и квартира должны содержать только цифры.", true);
+  user.displayName = name || user.login;
+  user.address = document.getElementById("profileAddress").value.trim();
+  user.entrance = entrance;
+  user.floor = floor;
+  user.apartment = apartment;
   persistAll();
+  updateAccountButton();
   toast("Профиль обновлён.");
   renderProfileContent();
+}
+
+function setOrderCompleted(id, completed) {
+  const order = orders.find(item => item.id === id);
+  if (!order) return;
+  order.status = completed ? "Выполнен" : "В пути";
+  save(STORAGE.orders, orders);
+  renderProfileContent();
+  toast(completed ? "Заказ отмечен как выполненный." : "Статус заказа изменён: в пути.");
 }
 
 function deleteOrder(id) {
@@ -724,8 +813,8 @@ function validateCheckoutPage(step) {
   if (step === 2) {
     const address = document.getElementById("address").value.trim();
     const apartment = document.getElementById("apartment").value.trim();
-    if (address.length < 4 || !apartment) {
-      toast("Заполните адрес и номер квартиры.", true);
+    if (address.length < 4 || !/^\d+$/.test(apartment)) {
+      toast("Укажите адрес и номер квартиры только цифрами.", true);
       return false;
     }
   }
@@ -755,7 +844,8 @@ function renderFinalSummary() {
     <div class="summary-line"><span>Адрес</span><strong>${escapeHTML(address)}</strong></div>
     <div class="summary-line"><span>Подъезд / этаж / квартира</span><strong>${escapeHTML(entrance || "—")} / ${escapeHTML(floor || "—")} / ${escapeHTML(apartment)}</strong></div>
     ${comment ? `<div class="summary-line"><span>Комментарий</span><strong>${escapeHTML(comment)}</strong></div>` : ""}
-    <div class="summary-line"><span>Сумма</span><strong>${formatPrice(subtotal())}</strong></div>
+    <div class="summary-line"><span>Стоимость услуг</span><strong>${formatPrice(subtotal())}</strong></div>
+    <div class="summary-line"><span>Выезд специалиста</span><strong>${visitFee() ? formatPrice(visitFee()) : "Бесплатно"}</strong></div>
     <div class="summary-line"><span>Скидка</span><strong>−${formatPrice(discountAmount())}</strong></div>
     <div class="summary-line"><strong>Итого</strong><strong>${formatPrice(total())}</strong></div>`;
 }
@@ -801,13 +891,19 @@ function finishDemoPayment() {
     apartment: document.getElementById("apartment").value.trim(),
     comment: document.getElementById("customerComment").value.trim(),
     subtotal: subtotal(),
+    visitFee: visitFee(),
     discount: discountAmount(),
     total: total(),
     promo: appliedPromo?.code || "",
     createdAt: new Date().toISOString(),
-    status: "Демонстрационный"
+    status: "В пути"
   };
 
+  // Последний использованный адрес сохраняется в демонстрационном профиле.
+  user.address = order.address;
+  user.entrance = order.entrance;
+  user.floor = order.floor;
+  user.apartment = order.apartment;
   orders.push(order);
   save(STORAGE.orders, orders);
   currentReceipt = order;
@@ -826,21 +922,69 @@ function finishDemoPayment() {
 
 function renderReceipt(order) {
   const content = document.getElementById("receiptContent");
+  const created = new Date(order.createdAt || Date.now()).toLocaleString("ru-RU", {
+    day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit"
+  });
+  const cleanDate = order.date
+    ? new Date(order.date + "T00:00:00").toLocaleDateString("ru-RU", { day: "2-digit", month: "long", year: "numeric" })
+    : "Не указана";
+  const user = users.find(item => item.id === order.userId);
+  const addressParts = [order.address, order.entrance ? "подъезд " + order.entrance : "",
+    order.floor ? "этаж " + order.floor : "", order.apartment ? "квартира " + order.apartment : ""].filter(Boolean);
+  const itemRows = (order.items || []).map((item, index) => `
+    <tr>
+      <td class="receipt-index">${index + 1}</td>
+      <td><strong>${escapeHTML(item.name)}</strong><small>${item.type === "main" ? "Основная уборка" : "Дополнительная услуга"}${item.area ? " · " + item.area + " м²" : ""}</small></td>
+      <td class="receipt-qty">${Number(item.quantity) || 1}</td>
+      <td class="receipt-money">${formatPrice(item.price)}</td>
+    </tr>`).join("");
+
   content.innerHTML = `
-    <div style="text-align:center">
-      <div class="logo" style="justify-content:center">✦ clean<span class="logo-accent">home</span></div>
-      <h2 id="receiptTitle">Демонстрационный чек</h2>
-      <p>Учебный проект. Не является кассовым или платёжным документом.</p>
+    <div class="receipt-brand">
+      <div class="receipt-brand-mark">✦</div>
+      <div><strong>clean<span>home</span></strong><small>СЕРВИС ЗАБОТЫ О ДОМЕ</small></div>
+      <div class="receipt-document-label">ДОКУМЕНТ<br>№ ${escapeHTML(order.number)}</div>
     </div>
-    <div class="receipt-row"><span>Номер заказа</span><strong>${escapeHTML(order.number)}</strong></div>
-    <div class="receipt-row"><span>Дата создания</span><strong>${new Date(order.createdAt).toLocaleString("ru-RU")}</strong></div>
-    <div class="receipt-row"><span>Планируемая дата</span><strong>${escapeHTML(order.date)} · ${escapeHTML(order.time)}</strong></div>
-    <div class="receipt-row"><span>Адрес</span><strong>${escapeHTML(order.address)}, кв. ${escapeHTML(order.apartment)}</strong></div>
-    ${order.items.map(item => `<div class="receipt-row"><span>${escapeHTML(item.name)} × ${item.quantity}</span><strong>${formatPrice(item.price)}</strong></div>`).join("")}
-    <div class="receipt-row"><span>Сумма</span><strong>${formatPrice(order.subtotal)}</strong></div>
-    <div class="receipt-row"><span>Скидка</span><strong>−${formatPrice(order.discount)}</strong></div>
-    <div class="receipt-row receipt-total"><span>Итого</span><strong>${formatPrice(order.total)}</strong></div>
-    <p style="text-align:center;margin-top:20px">Оплата имитирована. Денежные средства не списывались. Реальная услуга не заказана.</p>`;
+    <div class="receipt-title-block">
+      <h2 id="receiptTitle">Квитанция заказа</h2>
+      <p>Подробная информация о демонстрационном заказе</p>
+    </div>
+    <div class="receipt-meta-grid">
+      <div><small>Номер заказа</small><strong>${escapeHTML(order.number)}</strong></div>
+      <div><small>Создан</small><strong>${escapeHTML(created)}</strong></div>
+      <div><small>Планируемая уборка</small><strong>${escapeHTML(cleanDate)} · ${escapeHTML(order.time || "—")}</strong></div>
+      <div><small>Статус заказа</small><strong>${escapeHTML(order.status || "В пути")}</strong></div>
+    </div>
+    <div class="receipt-section">
+      <h3>Информация о заказчике</h3>
+      <div class="receipt-detail-line"><span>Аккаунт</span><strong>${escapeHTML(user?.displayName || user?.login || "Гость")}</strong></div>
+      <div class="receipt-detail-line"><span>Адрес уборки</span><strong>${escapeHTML(addressParts.join(", ") || "Не указан")}</strong></div>
+      <div class="receipt-detail-line"><span>Площадь</span><strong>${Number(order.area) || 50} м²</strong></div>
+      ${order.comment ? `<div class="receipt-detail-line"><span>Комментарий</span><strong>${escapeHTML(order.comment)}</strong></div>` : ""}
+    </div>
+    <div class="receipt-section">
+      <h3>Состав заказа</h3>
+      <table class="receipt-items-table">
+        <thead><tr><th>№</th><th>Наименование услуги</th><th>Кол.</th><th>Стоимость</th></tr></thead>
+        <tbody>${itemRows}</tbody>
+      </table>
+    </div>
+    <div class="receipt-calculation">
+      <div><span>Стоимость услуг</span><strong>${formatPrice(order.subtotal)}</strong></div>
+      <div><span>Выезд специалиста</span><strong>${order.visitFee ? formatPrice(order.visitFee) : "Бесплатно"}</strong></div>
+      ${order.promo ? `<div><span>Промокод</span><strong>${escapeHTML(order.promo)}</strong></div>` : ""}
+      <div><span>Скидка</span><strong>−${formatPrice(order.discount)}</strong></div>
+      <div class="receipt-grand-total"><span>ИТОГО К ОПЛАТЕ</span><strong>${formatPrice(order.total)}</strong></div>
+    </div>
+    <div class="receipt-payment-info">
+      <div><span>Способ оплаты</span><strong>Демонстрационная онлайн-оплата</strong></div>
+      <div><span>Результат</span><strong>${order.total === 0 ? "Заказ оформлен без оплаты (скидка 100%)" : "Имитация оплаты завершена"}</strong></div>
+    </div>
+    <div class="receipt-footer-note">
+      <strong>Важно: учебный документ</strong>
+      <p>Clean Home является учебным демонстрационным проектом. Квитанция не является кассовым чеком, подтверждением реальной оплаты или договором оказания услуг. Денежные средства не списывались, реальная уборка не заказана.</p>
+      <div class="receipt-thanks">Спасибо, что выбрали Clean Home!</div>
+    </div>`;
 }
 
 /* ---------------------- Отзывы ---------------------- */
@@ -872,11 +1016,12 @@ function submitReview(event) {
     text,
     createdAt: new Date().toISOString(),
     user: currentUser()?.login || "Гость",
-    demo: true
+    demo: true,
+    status: "На проверке"
   });
   save(STORAGE.reviews, reviews);
   closeModal("reviewModal");
-  toast("Демонстрационный отзыв сохранён.");
+  toast("Отзыв отправлен на проверку. Спасибо за обратную связь!");
 }
 
 /* ---------------------- Дата ---------------------- */
@@ -917,12 +1062,22 @@ function openServiceDetails(id) {
 
 /* ---------------------- События ---------------------- */
 
+["entrance", "floor", "apartment"].forEach(id => {
+  const field = document.getElementById(id);
+  field?.addEventListener("input", () => {
+    const cleaned = field.value.replace(/\D/g, "").slice(0, 6);
+    if (field.value !== cleaned) field.value = cleaned;
+  });
+});
+
 document.addEventListener("click", event => {
   const target = event.target;
 
   const addMain = target.closest("[data-service]");
   if (addMain) {
-    addToCart(addMain.dataset.service, "main");
+    const selectedMain = cart.find(item => item.type === "main");
+    if (selectedMain?.id === addMain.dataset.service) removeFromCart(selectedMain.id, "main");
+    else addToCart(addMain.dataset.service, "main");
     if (addMain.id === "serviceDetailsAdd") closeModal("serviceDetailsModal");
     return;
   }
@@ -935,7 +1090,12 @@ document.addEventListener("click", event => {
   }
 
   const addExtra = target.closest("[data-extra-add]");
-  if (addExtra) return addToCart(addExtra.dataset.extraAdd, "extra");
+  if (addExtra) {
+    const alreadyAdded = cart.some(item => item.type === "extra" && item.id === addExtra.dataset.extraAdd);
+    if (alreadyAdded) removeFromCart(addExtra.dataset.extraAdd, "extra");
+    else addToCart(addExtra.dataset.extraAdd, "extra");
+    return;
+  }
 
   const favorite = target.closest("[data-favorite]");
   if (favorite) return toggleFavorite(favorite.dataset.favorite);
@@ -954,6 +1114,9 @@ document.addEventListener("click", event => {
 
   const removeOrder = target.closest("[data-delete-order]");
   if (removeOrder) return deleteOrder(removeOrder.dataset.deleteOrder);
+
+  const completeOrder = target.closest("[data-complete-order]");
+  if (completeOrder) return setOrderCompleted(completeOrder.dataset.completeOrder, completeOrder.checked);
 
   const receipt = target.closest("[data-order-receipt]");
   if (receipt) return showOrderReceipt(receipt.dataset.orderReceipt);
@@ -993,6 +1156,17 @@ document.getElementById("openCartButton").addEventListener("click", () => {
   openPanel("cartPanel");
 });
 document.getElementById("accountButton").addEventListener("click", () => currentUser() ? openProfile() : openAuth("login"));
+document.getElementById("headerFavoritesButton").addEventListener("click", () => {
+  if (!currentUser()) {
+    openAuth("login");
+    toast("Войдите, чтобы открыть избранное.");
+    return;
+  }
+  currentProfileTab = "favorites";
+  document.querySelectorAll(".profile-tab").forEach(tab => tab.classList.toggle("active", tab.dataset.profileTab === "favorites"));
+  renderProfileContent();
+  openModal("profileModal");
+});
 document.getElementById("footerAccountButton").addEventListener("click", () => currentUser() ? openProfile() : openAuth("login"));
 document.getElementById("footerCartButton").addEventListener("click", () => openPanel("cartPanel"));
 document.getElementById("checkoutButton").addEventListener("click", startCheckout);
@@ -1001,6 +1175,7 @@ document.getElementById("loginTab").addEventListener("click", () => { currentAut
 document.getElementById("registerTab").addEventListener("click", () => { currentAuthMode = "register"; updateAuthForm(); });
 document.getElementById("authForm").addEventListener("submit", handleAuth);
 document.getElementById("logoutButton").addEventListener("click", logout);
+document.getElementById("deleteAccountButton")?.addEventListener("click", deleteAccount);
 document.getElementById("leaveReviewButton").addEventListener("click", openReview);
 document.getElementById("reviewForm").addEventListener("submit", submitReview);
 document.getElementById("ratingPicker").addEventListener("click", event => {
@@ -1012,6 +1187,11 @@ document.getElementById("ratingPicker").addEventListener("click", event => {
 document.getElementById("profileContent").addEventListener("submit", event => {
   if (event.target.id === "profileSettingsForm") saveProfileSettings(event);
 });
+document.getElementById("profileContent").addEventListener("input", event => {
+  if (["profileEntrance", "profileFloor", "profileApartment"].includes(event.target.id)) {
+    event.target.value = event.target.value.replace(/\D/g, "");
+  }
+});
 document.getElementById("additionalSearch").addEventListener("input", renderExtras);
 document.getElementById("additionalFilters").addEventListener("click", event => {
   const button = event.target.closest("[data-category]");
@@ -1019,6 +1199,10 @@ document.getElementById("additionalFilters").addEventListener("click", event => 
   activeFilter = button.dataset.category;
   document.querySelectorAll(".filter-button").forEach(item => item.classList.toggle("active", item === button));
   renderExtras();
+});
+["entrance", "floor", "apartment"].forEach(id => {
+  const field = document.getElementById(id);
+  field?.addEventListener("input", () => { field.value = field.value.replace(/\D/g, ""); });
 });
 document.getElementById("apartmentArea").addEventListener("input", updateCheckoutPreview);
 document.getElementById("checkoutNext1").addEventListener("click", () => {
@@ -1069,11 +1253,36 @@ function init() {
   window.matchMedia?.("(prefers-color-scheme: dark)").addEventListener?.("change", () => {
     if (read(STORAGE.theme, "dark") === "system") setTheme("system");
   });
+  window.addEventListener("storage", event => {
+    if (event.key === STORAGE.theme) {
+      const sharedTheme = event.newValue ? JSON.parse(event.newValue) : "dark";
+      setTheme(sharedTheme);
+    }
+  });
 
   // Восстановление только корректных демонстрационных данных.
   if (!Array.isArray(cart)) cart = [];
+  // Migrate older carts to the current one-main-service / unique-extras rules.
+  const seenExtraIds = new Set();
+  let keptMain = false;
+  cart = cart.filter(item => {
+    if (!item || !item.id || !["main", "extra"].includes(item.type)) return false;
+    if (item.type === "main") {
+      if (keptMain || !services[item.id]) return false;
+      keptMain = true;
+      item.quantity = 1;
+      return true;
+    }
+    if (!extras.some(extra => extra.id === item.id) || seenExtraIds.has(item.id)) return false;
+    seenExtraIds.add(item.id);
+    item.quantity = 1;
+    return true;
+  });
   if (!Array.isArray(users)) users = [];
   if (!Array.isArray(orders)) orders = [];
+  orders.forEach(order => {
+    if (!order.status || order.status === "Демонстрационный") order.status = "В пути";
+  });
   if (!Array.isArray(favorites)) favorites = [];
 
   // Если сохранённый сеанс больше не существует — сбрасываем его.
